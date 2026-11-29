@@ -1,0 +1,23 @@
+# Publish only what is listed here. Everything else, including .git, stays off the site.
+# A new top-level page folder has to be added below or it will not be published.
+*
+
+!/*.html
+!/patterns/
+!/patterns/*.html
+!/css/
+!/css/*.css
+!/js/
+!/js/*.js
+!/img/
+!/img/**
+!/downloads/
+!/downloads/*
+!/.well-known/
+!/.well-known/*
+
+!/_headers
+!/_redirects
+!/robots.txt
+!/sitemap.xml
+!/feed.xml
