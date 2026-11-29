@@ -56,6 +56,7 @@ NAV = [
     ("Patterns", "index.html"),
     ("Use it now", "use-it-now.html"),
     ("Tools", [
+        ("Test it yourself", "test-runner.html"),
         ("Find your patterns", "situation-finder.html"),
         ("Claim checker", "claim-checker.html"),
         ("Design Rubric", "design-rubric.html"),
@@ -328,6 +329,7 @@ TITLE_TAGS = {
     "Playbook": "Playbook for reading AI claims and building evals",
     "Being Pragmatic": "AI evaluation on a real team: being pragmatic",
     "Claim checker": "AI claim checker: which patterns apply to a claim",
+    "Test it yourself": "Test an AI tool yourself on your own tasks",
     "Find your patterns": "Find the AI evaluation patterns that fit your situation",
     "Use it now": "Questions to ask when someone shares an AI result",
     "AI Design Evaluation Rubric": "AI design evaluation rubric: 18 checks",
@@ -1651,6 +1653,7 @@ def page_search_entries():
     pages += [(pg["file"], pg["title"], pg["for"]) for pg in INTENT_PAGES]
     pages += [
         ("use-it-now.html", "Use it now", "Questions to ask when someone shares an AI result."),
+        ("test-runner.html", "Test it yourself", "Run your own tasks through an AI tool, grade the answers, and get a score with its range."),
         ("claim-checker.html", "Claim checker", "Paste a claim and see which patterns apply."),
         ("situation-finder.html", "Find your patterns", "Describe your situation and see which patterns to check first."),
         ("brief.html", "Quick brief", "Pick patterns and get a short overview."),
@@ -1892,6 +1895,69 @@ def build_sample_size():
     )
 
 
+def build_test_runner():
+    lede = (
+        '<p class="page__lede">Run your own tasks through any AI tool, grade the answers, and see how often it passes. '
+        'You do the running, this page keeps score.</p>'
+        '<p class="calc__hint">Everything stays in your browser. Don\u2019t paste anything into the AI tool that you aren\u2019t allowed to share with it.</p>'
+    )
+    setup = (
+        '<section><h2 id="setup">1. Write your tasks</h2>'
+        '<p>Use real requests from your own work, including the awkward ones. One per line, as <code>task | what a correct answer looks like | group</code>. The last two parts are optional.</p>'
+        '<ul class="plain-list"><li>Start the middle part with <code>contains:</code>, <code>equals:</code> or <code>excludes:</code> to get a text check. Anything else is a note for you to judge against.</li>'
+        '<li>Put <code>~</code> in front of a line to reword the task above it. The page doesn\u2019t write rewordings for you.</li>'
+        '<li>A task has to fit on one line and can\u2019t contain <code>|</code>.</li></ul>'
+        '<label class="field-label" for="tr-tasks">Tasks</label>'
+        '<textarea id="tr-tasks" class="claim__text tr-tasks" rows="9" spellcheck="true"></textarea>'
+        '<div class="calc__fields">'
+        '<div class="calc__field"><label for="tr-repeats">Repeats of each wording</label><select id="tr-repeats">'
+        '<option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select></div>'
+        '<div class="calc__field"><label for="tr-name-a">What you are testing</label><input id="tr-name-a" type="text" maxlength="60" placeholder="System A"></div>'
+        '<div class="calc__field"><label for="tr-name-b">Compare with (optional)</label><input id="tr-name-b" type="text" maxlength="60" placeholder="Another tool, or how you do it now"></div>'
+        '</div>'
+        '<p class="calc__hint" data-setup-msg role="status"></p>'
+        '<div class="claim__buttons"><button class="btn btn--accent" type="button" data-build>Build the test</button>'
+        '<button class="btn btn--ghost" type="button" data-example>Try an example</button></div>'
+        '<noscript><p class="calc__hint">The test runner needs JavaScript.</p></noscript></section>'
+    )
+    run = (
+        '<section><h2 id="run">2. Run and grade</h2>'
+        '<p>Start a new chat for every run, so one answer can\u2019t shape the next. Decide what passes before you read the answer.</p>'
+        '<div data-run></div></section>'
+    )
+    res = (
+        '<section><h2 id="results">3. Results</h2><div data-results></div>'
+        '<div class="claim__buttons"><button class="btn btn--outline" type="button" data-report>Download summary</button>'
+        '<button class="btn btn--outline" type="button" data-csv>Download every run (CSV)</button>'
+        '<button class="btn btn--outline" type="button" data-save-file>Save to a file</button>'
+        '<button class="btn btn--ghost" type="button" data-clear>Erase everything</button></div>'
+        '<label class="field-label" for="tr-load">Load a saved test</label><input id="tr-load" type="file" accept="application/json,.json">'
+        '<p class="calc__hint" data-save-msg role="status"></p></section>'
+    )
+    how = (
+        '<section><h2 id="reading">How to read the results</h2><ul class="plain-list">'
+        '<li><strong>The text check is a hint.</strong> It looks for whole words, so it can\u2019t tell \u201c30 days\u201d from \u201cnot 30 days\u201d.</li>'
+        '<li><strong>The score is about your tasks.</strong> If they don\u2019t look like real use, neither does the score. See %s.</li>'
+        '<li><strong>The range comes from the number of tasks.</strong> It is a Wilson 95%% interval with the task count as n, an approximation when a task scores part way. See %s.</li>'
+        '<li><strong>Once is not every time.</strong> Repeats show whether the same request gets the same quality of answer. See %s and %s.</li>'
+        '<li><strong>Averages hide things.</strong> Give tasks a group to see where it fails. See %s.</li>'
+        '<li><strong>A score needs something to beat.</strong> Fill in the comparison box. The test is a paired exact McNemar on tasks both finished, which needs several one-sided differences before it can show anything. See %s.</li>'
+        '</ul></section>'
+    ) % (
+        law_link("distribution-shift"), law_link("no-error-bars-no-result"), law_link("once-is-not-reliable"),
+        law_link("prompt-sensitivity"), law_link("the-averaging-trap"), law_link("the-baseline-rule"),
+    )
+    body = """<main id="main" class="page page--prose page--practice" data-page="test-runner">
+  <header class="page__head"><p class="eyebrow">Tool</p><h1>Test it yourself</h1>%s</header>
+  %s
+  <p class="page__note">A first check, not a full evaluation. For a decision that matters, see <a href="how-to-build-an-ai-evaluation.html">how to build an AI evaluation</a> and <a href="sample-size.html">sample size and error bars</a>.</p>
+</main>""" % (lede, setup + run + res + how)
+    write("test-runner.html", layout(
+        "Test it yourself",
+        "Run your own tasks through any AI tool, grade the answers, and get a score with its range, consistency and a comparison. Runs in your browser.",
+        body, current="test-runner", scripts=("sample-size.js", "test-core.js", "test-runner.js")))
+
+
 def build_cases():
     CASES = load("cases.json")
     secs = []
@@ -2113,7 +2179,7 @@ def build_methodology():
   </ul>
   <p>Limits of the re-audit. Some sources could not be read in full: paywalled journal articles, some conference papers in the ACM Digital Library, books, and recent legal texts were checked against abstracts, publisher records, or secondary descriptions, and the pages are worded to match what could be verified. Whether a preprint has since been published in a journal was not checked exhaustively. The re-audit was carried out by the site\u2019s author with AI-assisted checking, not by an outside expert, so errors may remain. If you find one, please report it.</p></section>
   <section><h2 id="tools">The tools</h2>
-  <p>The claim checker, Find your patterns, the checklist, the quick brief, and Use it now are reading aids. The claim checker and Find your patterns match your text against published rules, which you can read on each page. They do not assess a system, and they run in your browser. The Design Rubric and Readiness Review are checklists. They do not calculate a score. The <a href="sample-size.html">sample-size calculators</a> apply standard formulas, listed on that page and checked by a test script in the site repository. The <a href="case-studies.html">case studies</a> summarize published studies and link to each primary source. The <a href="templates.html">templates</a> are editorial starting points.</p></section>
+  <p>The claim checker, Find your patterns, the checklist, the quick brief, and Use it now are reading aids. The claim checker and Find your patterns match your text against published rules, which you can read on each page. They do not assess a system, and they run in your browser. The Design Rubric and Readiness Review are checklists. They do not calculate a score. The <a href="test-runner.html">test runner</a> keeps score on answers you collect and grade yourself; it does not call or assess any system on its own. The <a href="sample-size.html">sample-size calculators</a> apply standard formulas, listed on that page and checked by a test script in the site repository. The <a href="case-studies.html">case studies</a> summarize published studies and link to each primary source. The <a href="templates.html">templates</a> are editorial starting points.</p></section>
   <section><h2 id="not-covered">What this guide does not cover</h2>
   <p>These are gaps, not oversights. Each is a field of its own, and the guide treats it only briefly or not at all.</p>
   <ul>
@@ -2148,7 +2214,7 @@ def build_privacy():
     <li><strong>This site uses Google Analytics</strong> to count visits. Google receives your IP address, the page you view, and your browser and device details.</li>
     <li><strong>Google Fonts</strong> also receives your IP address and browser details when the fonts load.</li>
     <li><strong>My patterns is stored in your browser</strong> (local storage), on your device. The list itself is not sent anywhere, but when you open the brief or checklist your selection appears in the page address, which Google Analytics receives (see below).</li>
-    <li>What you type into the claim checker, Find your patterns, the checklist, the quick brief, and Use it now stays in your browser.</li>
+    <li>What you type into the claim checker, Find your patterns, the checklist, the quick brief, Use it now, and the test runner stays in your browser.</li>
   </ul></section>
   <section><h2 id="analytics">Google Analytics</h2>
   <p>Every page loads Google Analytics (measurement ID %(ga)s) from Google\u2019s servers. Each page view sends Google the page address, the page you came from, your IP address, and your browser, device, and language details. Google uses the IP address to estimate roughly where visitors are. This site\u2019s code does not apply any extra IP-masking setting. It does not turn off Google\u2019s advertising-related storage outside the regions below, and it does not set user IDs or send anything you type. Depending on how the Google Analytics property is configured, which the page code does not control, Google may also record events such as outbound link clicks and scrolling.</p>
@@ -2162,13 +2228,14 @@ def build_privacy():
   <h2 id="hosting">Hosting</h2>
   <p>As with any website, the server that delivers these pages receives your IP address and request details, and may keep standard server logs.</p></section>
   <section><h2 id="your-device">What stays on your device</h2>
-  <p>The claim checker, Find your patterns, the checklist, the quick brief, and Use it now run in your browser. What you type into them is not sent anywhere. The Share and Copy buttons use only your device\u2019s clipboard or share menu.</p>
-  <p>The site saves two things in your browser\u2019s local storage. Neither is sent to the site\u2019s server or to Google by this site\u2019s code.</p>
+  <p>The claim checker, Find your patterns, the checklist, the quick brief, Use it now, and the test runner run in your browser. What you type into them is not sent anywhere. The Share and Copy buttons use only your device\u2019s clipboard or share menu.</p>
+  <p>The site saves three things in your browser\u2019s local storage. None is sent to the site\u2019s server or to Google by this site\u2019s code.</p>
   <ul>
     <li><strong>My patterns:</strong> the numbers of the patterns you add with the Add buttons, so they are still there on your next visit and on the brief and checklist pages.</li>
     <li><strong>Last-seen date:</strong> the date of the latest update you had seen when you last opened the patterns index, so it can mark what is new since your last visit.</li>
+    <li><strong>Your test:</strong> the tasks, names, answers and grades you enter on the test runner, so a long test survives closing the page. Erase everything on that page removes it. Anyone using the same browser can see it.</li>
   </ul>
-  <p>Clearing your browser\u2019s site data removes both. Local storage stays on one browser and one device. It does not follow you to another.</p></section>
+  <p>Clearing your browser\u2019s site data removes all three. Local storage stays on one browser and one device. It does not follow you to another.</p></section>
   <section><h2 id="contact">Questions</h2>
   <p>Use the <a href="https://josephalfonso.com/pages/contact.html">contact page</a>. Last updated %(updated)s.</p></section>
 </main>""" % {"updated": fmt_date(SITE["updated"]), "ga": SITE["gaId"]}
@@ -2261,6 +2328,7 @@ def main():
     build_feed()
     build_methodology()
     build_sample_size()
+    build_test_runner()
     build_cases()
     build_walkthrough()
     build_templates()

@@ -77,6 +77,7 @@
 
   var api = { wilson: wilson, nForMargin: nForMargin, nIndependent: nIndependent, nIndependentCC: nIndependentCC, nPaired: nPaired, pairedDifference: pairedDifference, mcnemarExactP: mcnemarExactP, pilotRange: pilotRange, Z_CONF: Z_CONF, Z_POWER: Z_POWER };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+  if (typeof window !== 'undefined') { window.LAIStats = api; }
   if (typeof document === 'undefined') { return; }
 
   /* ---------- page wiring ---------- */

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test an AI tool yourself on your own tasks</title>
+<meta name="description" content="Run your own tasks through any AI tool, grade the answers, and get a score with its range, consistency and a comparison. Runs in your browser.">
+<meta property="og:title" content="Test an AI tool yourself on your own tasks">
+<meta property="og:description" content="Run your own tasks through any AI tool, grade the answers, and get a score with its range, consistency and a comparison. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Evaluation Field Guide">
+<meta property="og:image" content="https://evalfieldguide.com/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test an AI tool yourself on your own tasks">
+<meta name="twitter:description" content="Run your own tasks through any AI tool, grade the answers, and get a score with its range, consistency and a comparison. Runs in your browser.">
+<meta name="twitter:image" content="https://evalfieldguide.com/img/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239b2f1f'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23faf7f1' font-family='Georgia,serif'%3E§%3C/text%3E%3C/svg%3E">
+<link rel="alternate" type="application/rss+xml" title="AI Evaluation Field Guide changelog" href="feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="js/boot.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y7P4TJ9J52"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});gtag('js',new Date());gtag('config','G-Y7P4TJ9J52');</script>
+<link rel="canonical" href="https://evalfieldguide.com/test-runner">
+<meta property="og:url" content="https://evalfieldguide.com/test-runner">
+</head>
+<body class="" data-root="">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="wordmark" href="index.html"><span class="wordmark__mark" aria-hidden="true">§</span><span class="wordmark__text">AI Evaluation Field Guide</span></a>
+  <nav class="site-nav" id="site-nav" aria-label="Primary"><a href="index.html">Patterns</a><a href="use-it-now.html">Use it now</a><details class="nav-group"><summary aria-current="true">Tools</summary><div class="nav-group__menu"><a href="test-runner.html" aria-current="page">Test it yourself</a><a href="situation-finder.html">Find your patterns</a><a href="claim-checker.html">Claim checker</a><a href="design-rubric.html">Design Rubric</a><a href="readiness-review.html">Readiness Review</a><a href="sample-size.html">Sample size</a><a href="case-studies.html">Case studies</a><a href="templates.html">Templates</a></div></details><a href="guide.html">Guide</a><a href="about.html">About</a></nav>
+  <div class="header-actions">
+    <button class="search-btn" type="button" data-search-open aria-haspopup="dialog"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="4.75"/><path d="M10 10l4.5 4.5" stroke-linecap="round"/></svg><span class="search-btn__text">Search</span></button>
+    <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+  </div>
+</header>
+<main id="main" class="page page--prose page--practice" data-page="test-runner">
+  <header class="page__head"><p class="eyebrow">Tool</p><h1>Test it yourself</h1><p class="page__lede">Run your own tasks through any AI tool, grade the answers, and see how often it passes. You do the running, this page keeps score.</p><p class="calc__hint">Everything stays in your browser. Don’t paste anything into the AI tool that you aren’t allowed to share with it.</p></header>
+  <section><h2 id="setup">1. Write your tasks</h2><p>Use real requests from your own work, including the awkward ones. One per line, as <code>task | what a correct answer looks like | group</code>. The last two parts are optional.</p><ul class="plain-list"><li>Start the middle part with <code>contains:</code>, <code>equals:</code> or <code>excludes:</code> to get a text check. Anything else is a note for you to judge against.</li><li>Put <code>~</code> in front of a line to reword the task above it. The page doesn’t write rewordings for you.</li><li>A task has to fit on one line and can’t contain <code>|</code>.</li></ul><label class="field-label" for="tr-tasks">Tasks</label><textarea id="tr-tasks" class="claim__text tr-tasks" rows="9" spellcheck="true"></textarea><div class="calc__fields"><div class="calc__field"><label for="tr-repeats">Repeats of each wording</label><select id="tr-repeats"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select></div><div class="calc__field"><label for="tr-name-a">What you are testing</label><input id="tr-name-a" type="text" maxlength="60" placeholder="System A"></div><div class="calc__field"><label for="tr-name-b">Compare with (optional)</label><input id="tr-name-b" type="text" maxlength="60" placeholder="Another tool, or how you do it now"></div></div><p class="calc__hint" data-setup-msg role="status"></p><div class="claim__buttons"><button class="btn btn--accent" type="button" data-build>Build the test</button><button class="btn btn--ghost" type="button" data-example>Try an example</button></div><noscript><p class="calc__hint">The test runner needs JavaScript.</p></noscript></section><section><h2 id="run">2. Run and grade</h2><p>Start a new chat for every run, so one answer can’t shape the next. Decide what passes before you read the answer.</p><div data-run></div></section><section><h2 id="results">3. Results</h2><div data-results></div><div class="claim__buttons"><button class="btn btn--outline" type="button" data-report>Download summary</button><button class="btn btn--outline" type="button" data-csv>Download every run (CSV)</button><button class="btn btn--outline" type="button" data-save-file>Save to a file</button><button class="btn btn--ghost" type="button" data-clear>Erase everything</button></div><label class="field-label" for="tr-load">Load a saved test</label><input id="tr-load" type="file" accept="application/json,.json"><p class="calc__hint" data-save-msg role="status"></p></section><section><h2 id="reading">How to read the results</h2><ul class="plain-list"><li><strong>The text check is a hint.</strong> It looks for whole words, so it can’t tell “30 days” from “not 30 days”.</li><li><strong>The score is about your tasks.</strong> If they don’t look like real use, neither does the score. See <a href="patterns/distribution-shift.html">Distribution Shift</a>.</li><li><strong>The range comes from the number of tasks.</strong> It is a Wilson 95% interval with the task count as n, an approximation when a task scores part way. See <a href="patterns/no-error-bars-no-result.html">No Error Bars, No Result</a>.</li><li><strong>Once is not every time.</strong> Repeats show whether the same request gets the same quality of answer. See <a href="patterns/once-is-not-reliable.html">Once Is Not Reliable</a> and <a href="patterns/prompt-sensitivity.html">Prompt Sensitivity</a>.</li><li><strong>Averages hide things.</strong> Give tasks a group to see where it fails. See <a href="patterns/the-averaging-trap.html">The Averaging Trap</a>.</li><li><strong>A score needs something to beat.</strong> Fill in the comparison box. The test is a paired exact McNemar on tasks both finished, which needs several one-sided differences before it can show anything. See <a href="patterns/the-baseline-rule.html">The Baseline Rule</a>.</li></ul></section>
+  <p class="page__note">A first check, not a full evaluation. For a decision that matters, see <a href="how-to-build-an-ai-evaluation.html">how to build an AI evaluation</a> and <a href="sample-size.html">sample size and error bars</a>.</p>
+</main>
+<footer class="site-footer">
+  <nav class="site-footer__nav" aria-label="Footer"><a href="index.html">Patterns</a> · <a href="use-it-now.html">Use it now</a> · <a href="test-runner.html">Test it yourself</a> · <a href="situation-finder.html">Find your patterns</a> · <a href="claim-checker.html">Claim checker</a> · <a href="design-rubric.html">Design Rubric</a> · <a href="readiness-review.html">Readiness Review</a> · <a href="sample-size.html">Sample size</a> · <a href="case-studies.html">Case studies</a> · <a href="templates.html">Templates</a> · <a href="guide.html">Guide</a> · <a href="about.html">About</a></nav>
+  <p>Independent reference. No vendor funding. <a href="about.html#editorial-policy">Editorial policy</a></p>
+  <p>CC BY 4.0 · <a href="methodology.html">Methodology</a> · <a href="privacy.html">Privacy</a> · <a href="changelog.html">Changelog</a> · <a href="feed.xml">RSS</a> · Last updated 29 Nov 2026</p>
+</footer>
+<script src="js/collection.js" defer></script>
+<script src="js/site.js" defer></script>
+<script src="js/sample-size.js" defer></script>
+<script src="js/test-core.js" defer></script>
+<script src="js/test-runner.js" defer></script>
+</body>
+</html>
