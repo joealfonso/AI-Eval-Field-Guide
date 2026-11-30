@@ -818,7 +818,8 @@ body.has-tray { padding-bottom: 64px; }
 /* ------------------------------------------------------------ 10 Motion
    Every state change eases rather than snaps. Colour and border swaps use transitions; content that appears
    (shown panels, opened details, new results, menus, the search dialog) uses a short entry animation that
-   site.js triggers with .is-entering, so nothing animates on first paint. */
+   site.js triggers with .is-entering, so nothing animates on first paint. Content being hidden plays a quicker
+   exit (.is-leaving) before site.js sets the hidden attribute. */
 :where(a, button, summary, input, select, textarea, label, [role="tab"], [role="option"],
        .search-row, .law-card, .chip, .chip-toggle, .pick, .pn, .qrow__box, .search-dialog__input, .toc a, .permalink) {
   transition-property: color, background-color, border-color, box-shadow, outline-color, text-decoration-color, opacity, transform;
@@ -834,12 +835,28 @@ body.has-tray { padding-bottom: 64px; }
 @keyframes lai-fade-out { to { opacity: 0; } }
 @keyframes lai-pop     { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
 @keyframes lai-pop-out { to { opacity: 0; transform: translateY(-4px) scale(.99); } }
+@keyframes lai-leave   { to { opacity: 0; transform: translateY(calc(var(--rise) * -.5)); } }
 @keyframes lai-tick    { from { opacity: 0; transform: scale(.4); } }
 
 .is-entering { animation: lai-enter var(--dur-slow) var(--ease-out) both; }
 details.is-entering { animation: none; }
+.is-leaving { animation: lai-leave var(--dur-fast) var(--ease-in) forwards; pointer-events: none; }
 details.is-entering > :not(summary) { animation: lai-enter var(--dur-slow) var(--ease-out) both; }
 .nav-group.is-entering > .nav-group__menu { animation-name: lai-drop; }
+
+/* Containers closing: content fades as the box shrinks; labels flip at the start, not the end. */
+details.is-collapsing > :not(summary) { opacity: 0; transform: translateY(calc(var(--rise) * -.5)); transition: opacity var(--dur) var(--ease-in), transform var(--dur) var(--ease-in); }
+.quick.is-collapsing summary::after { content: "Show"; }
+.aside-block.is-collapsing summary::after { content: "+"; }
+
+/* Cards lift toward the reader on hover. */
+.law-card:not(.law-card--soon):hover, .pn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(31, 27, 22, .08); }
+.law-card:not(.law-card--soon):active, .pn:active { transform: translateY(0); box-shadow: 0 2px 6px rgba(31, 27, 22, .08); transition-duration: var(--dur-fast); }
+
+/* Scroll reveal (site.js marks only what starts below the fold). */
+.reveal-pending { opacity: 0; transform: translateY(14px); }
+.reveal-in { transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
+@media print { .reveal-pending { opacity: 1 !important; transform: none !important; } }
 
 /* Tools dropdown chevron turns as it opens. */
 .nav-group summary::after { transition: transform var(--dur) var(--ease-in-out); }
