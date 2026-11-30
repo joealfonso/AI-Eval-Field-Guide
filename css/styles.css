@@ -322,6 +322,12 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .callout { border: 1px solid var(--ink); background: var(--surface); padding: var(--space-4) var(--space-5); margin: var(--space-6) 0; }
 .page--prose .callout h2 { margin-top: 0; }
 .callout li + li { margin-top: var(--space-2); }
+.quick summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: var(--space-3); list-style: none; }
+.quick summary::-webkit-details-marker { display: none; }
+.page--prose .quick summary h2 { margin: 0; }
+.quick summary::after { content: "Show"; margin-left: auto; font: 500 var(--fs-xs)/1.2 var(--font-body); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.quick[open] summary::after { content: "Hide"; }
+.page--prose .quick[open] summary + p { margin-top: var(--space-3); }
 
 
 .plain { margin-top: var(--space-5); background: var(--surface); border: var(--border); padding: 20px 22px; }
