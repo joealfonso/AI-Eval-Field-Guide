@@ -1,8 +1,7 @@
 {
   // Static site, no Worker script. What gets published is listed in .assetsignore.
-  // Two Workers deploy this repository. The name is the one that builds previews; the other
-  // (laws-of-ai-evaluation) only deploys main, where Workers Builds substitutes its own name.
-  "name": "ai-eval-field-guide",
+  // Named for the Worker that serves the live domain.
+  "name": "laws-of-ai-evaluation",
   "compatibility_date": "2026-10-19",
   "observability": { "enabled": true },
   "assets": { "directory": "." }
