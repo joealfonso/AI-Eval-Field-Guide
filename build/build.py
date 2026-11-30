@@ -54,40 +54,55 @@ CAT = {c["id"]: c for c in CATS}
 # The current page is marked in write(), from its file name, so pages do not need to say where they sit.
 NAV = [
     ("Patterns", "index.html"),
-    ("Use it now", "use-it-now.html"),
-    ("Tools", [
-        ("Test it yourself", "test-runner.html"),
-        ("Find your patterns", "situation-finder.html"),
-        ("Claim checker", "claim-checker.html"),
-        ("Design Rubric", "design-rubric.html"),
-        ("Readiness Review", "readiness-review.html"),
-        ("Sample size", "sample-size.html"),
-        ("Case studies", "case-studies.html"),
-        ("Templates", "templates.html"),
-    ]),
+    ("Tools", "tools.html"),
     ("Guide", "guide.html"),
     ("About", "about.html"),
 ]
+# The tools, grouped by the job they help with. One list drives tools.html, search and the nav marking.
+# Each label is the tool's page heading, so the name you click is the name you land on.
+TOOLS = [
+    ("Before you trust a claim", [
+        ("use-it-now.html", "Questions to ask", "Short, friendly questions for when someone shares an AI result, with what a good answer sounds like."),
+        ("claim-checker.html", "Check a claim", "Paste a claim and see which patterns apply to it."),
+        ("situation-finder.html", "Find your patterns", "Describe what you are testing or buying and see which patterns to check first."),
+    ]),
+    ("Test it yourself", [
+        ("test-runner.html", "Test an AI tool", "Run your own tasks through any AI tool, grade the answers, and get a score with its range."),
+        ("sample-size.html", "Sample size and error bars", "How many test cases you need, and how wide the error bars are on the ones you have."),
+    ]),
+    ("Before you launch", [
+        ("design-rubric.html", "Design rubric", "18 checks for the experience around an AI feature."),
+        ("readiness-review.html", "Readiness review", "27 launch criteria, tiered by risk, with the standards behind each."),
+        ("templates.html", "Templates", "A vendor questionnaire, an eval plan and a results report to copy or download."),
+    ]),
+]
+TOOL_FILES = [f for _, items in TOOLS for f, _, _ in items]
 # Pages that belong to a nav item without being in the nav themselves (marked as the section, not the page).
-NAV_SECTION = {
-    "brief.html": "index.html",
-    "checklist.html": "index.html",
-    "changelog.html": "about.html",
-    "privacy.html": "about.html",
-}
+NAV_SECTION = dict(
+    {f: "tools.html" for f in TOOL_FILES},
+    **{
+        "brief.html": "index.html",
+        "checklist.html": "index.html",
+        "changelog.html": "about.html",
+        "privacy.html": "about.html",
+    }
+)
 # The guide: four chapters in reading order (the walkthrough first), then reference pages. The question lists (INTENT_PAGES) are
 # the "Playbooks by situation" group. guide.html is the hub; the overview essay lives at overview.html.
 GUIDE_CHAPTERS = [
     ("walkthrough.html", "Walkthrough", "Three real cases read slowly in three steps: choose the claim, test it against the patterns, decide what you can and cannot conclude."),
     ("overview.html", "Overview", "What AI evaluation is, why it is hard, and how to use the patterns."),
     ("playbook.html", "Playbook", "Ten questions for reading any AI claim, a sequence for building your own eval, red flags, and an eval card template."),
-    ("being-pragmatic.html", "Being Pragmatic", "How to do this inside a real team, with deadlines, a small budget, and a model that changed last Tuesday."),
+    ("being-pragmatic.html", "Being pragmatic", "How to do this inside a real team, with deadlines, a small budget, and a model that changed last Tuesday."),
 ]
 GUIDE_REFERENCE = [
     ("glossary.html", "Glossary", "Definitions of the terms used across the patterns."),
     ("bibliography.html", "Bibliography", "Every source cited on this site, and where each is used."),
+    ("case-studies.html", "Case studies", "Seven published cases where an evaluation went wrong or right, each linked to its source."),
     ("methodology.html", "Methodology", "How the patterns were chosen, what counts as a source, and what the guide does not claim."),
 ]
+# Tool pages say where they sit and link back to the list of tools.
+TOOL_EYEBROW = '<p class="eyebrow"><a href="tools.html">Tools</a></p>'
 FONTS = (
     "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500"
     "&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400"
@@ -327,40 +342,32 @@ TITLE_TAGS = {
     "A claim, read slowly": "A claim, read slowly: three AI evaluation cases",
     "Glossary": "AI evaluation glossary: key terms explained",
     "Playbook": "Playbook for reading AI claims and building evals",
-    "Being Pragmatic": "AI evaluation on a real team: being pragmatic",
-    "Claim checker": "AI claim checker: which patterns apply to a claim",
-    "Test it yourself": "Test an AI tool yourself on your own tasks",
+    "Being pragmatic": "AI evaluation on a real team: being pragmatic",
+    "Tools": "AI evaluation tools: check a claim, test a tool, review a launch",
+    "Check a claim": "AI claim checker: which patterns apply to a claim",
+    "Test an AI tool": "Test an AI tool yourself on your own tasks",
     "Find your patterns": "Find the AI evaluation patterns that fit your situation",
-    "Use it now": "Questions to ask when someone shares an AI result",
-    "AI Design Evaluation Rubric": "AI design evaluation rubric: 18 checks",
-    "AI Readiness Review": "AI readiness review: a 27-criterion launch checklist",
+    "Questions to ask": "Questions to ask when someone shares an AI result",
+    "Design rubric": "AI design evaluation rubric: 18 checks",
+    "Readiness review": "AI readiness review: a 27-criterion launch checklist",
+    "Templates": "Templates for AI evaluation",
     "Checklist builder": "Printable AI evaluation checklist builder",
 }
 
 
 def nav_html(p):
-    """Primary nav from NAV. Tools is a <details> disclosure, so it opens without JavaScript."""
-    out = ""
-    for label, target in NAV:
-        if isinstance(target, list):
-            menu = "".join('<a href="%s%s">%s</a>' % (p, h, l) for l, h in target)
-            out += '<details class="nav-group"><summary>%s</summary><div class="nav-group__menu">%s</div></details>' % (label, menu)
-        else:
-            out += '<a href="%s%s">%s</a>' % (p, target, label)
-    return out
+    """Primary nav from NAV: four plain links, the same in the header and the mobile menu."""
+    return "".join('<a href="%s%s">%s</a>' % (p, h, l) for l, h in NAV)
 
 
 def footer_nav_html(p):
-    """The same list, flattened, so a visitor without JavaScript can reach every page from the footer."""
-    out = []
-    for label, target in NAV:
-        for l, h in (target if isinstance(target, list) else [(label, target)]):
-            out.append('<a href="%s%s">%s</a>' % (p, h, l))
-    return " \u00b7 ".join(out)
+    """The nav, then every tool, so each tool is one click from any page."""
+    tools = [(l, h) for _, items in TOOLS for h, l, _ in items]
+    return " \u00b7 ".join('<a href="%s%s">%s</a>' % (p, h, l) for l, h in NAV + tools)
 
 
 def nav_hrefs():
-    return [h for _, t in NAV for h in ([x[1] for x in t] if isinstance(t, list) else [t])]
+    return [h for _, h in NAV]
 
 
 def guide_files():
@@ -386,9 +393,6 @@ def mark_nav(rel, content):
     p = "../" * rel.count("/")
     needle = '<a href="%s%s"' % (p, target)
     block = m.group(0).replace(needle, needle + ' aria-current="%s"' % ("page" if exact else "true"), 1)
-    for label, group in NAV:
-        if isinstance(group, list) and target in [h for _, h in group]:
-            block = block.replace("<summary>%s</summary>" % label, '<summary aria-current="true">%s</summary>' % label, 1)
     return content[: m.start()] + block + content[m.end() :]
 
 
@@ -592,21 +596,19 @@ def start_here():
         )
         cards += (
             '<li class="start__card"><h3 class="start__role">%(label)s</h3><p class="start__who">%(who)s</p>'
-            '<p class="start__step"><span class="start__n" aria-hidden="true">1</span>Read these three patterns</p><ul class="start__reads">%(reads)s</ul>'
-            '<p class="start__step"><span class="start__n" aria-hidden="true">2</span>Then use one tool</p>'
-            '<p class="start__tool"><a class="btn btn--accent btn--sm" href="%(thref)s">%(tlabel)s</a> <span>%(twhy)s</span></p>'
-            '<p class="start__more">Ready-made questions: <a href="%(lhref)s">%(llabel)s</a><br>'
-            '<a href="index.html?role=%(role)s#patterns" data-role-link="%(role)s">All patterns for %(lower)s</a></p></li>'
+            '<p class="start__step"><span class="start__n" aria-hidden="true">1</span>Read three patterns</p><ul class="start__reads">%(reads)s</ul>'
+            '<p class="start__step"><span class="start__n" aria-hidden="true">2</span>Use one tool</p>'
+            '<p class="start__tool"><a class="btn btn--accent btn--sm" href="%(thref)s">%(tlabel)s</a></p>'
+            '<p class="start__more"><a href="%(lhref)s">%(llabel)s</a></p></li>'
         ) % {
-            "label": esc(r["label"]), "who": esc(typo(r["who"])), "reads": reads, "role": r["role"], "lower": esc(r["label"].lower()),
-            "thref": r["tool"]["href"], "tlabel": esc(r["tool"]["label"]), "twhy": esc(typo(r["tool"]["why"])),
+            "label": esc(r["label"]), "who": esc(typo(r["who"])), "reads": reads,
+            "thref": r["tool"]["href"], "tlabel": esc(r["tool"]["label"]),
             "lhref": r["list"]["href"], "llabel": esc(r["list"]["label"]),
         }
     return (
         '<section class="start" id="start-here" aria-labelledby="start-h">'
         '<div class="start__head"><h2 id="start-h">Start here</h2>'
-        '<p>Pick the role closest to yours. Read three patterns, then use one tool on the claim or system in front of you.</p>'
-        '<p class="start__walk">Want to see it done? <a href="walkthrough.html">Read a claim slowly</a>.</p></div>'
+        '<p>Pick the role closest to yours.</p></div>'
         '<ul class="start__grid">%s</ul></section>' % cards
     )
 
@@ -624,28 +626,24 @@ def build_index():
             '<ul class="card-grid">%s</ul></section>' % (c["n"], c["id"], c["id"], roman_label(c["id"]), c["id"], esc(typo(c["name"])), len(laws), len(laws), len(laws), cards)
         )
         chips.append('<a class="chip cat-%d" href="#cat-%s"><span class="chip__sq" aria-hidden="true"></span>%s</a>' % (c["n"], c["id"], c["id"]))
-    lists = "".join('<a class="btn btn--outline btn--sm" href="%s">%s</a>' % (pg["file"], esc(pg["cta"])) for pg in INTENT_PAGES)
 
-    # One copy of the pattern list. "By category" is the same markup laid out as columns (CSS keys off data-view),
-    # so the page holds 26 patterns once. Without JavaScript the list is the category-by-category grid.
-    body = """<main id="main" data-page="index" data-view="grid" data-total="%(total)d" data-updated="%(updated)s">
+    # One copy of the pattern list, grouped by category. The role filter hides cards in place.
+    body = """<main id="main" data-page="index" data-total="%(total)d" data-updated="%(updated)s">
   <section class="hero">
     <div class="hero__text">
       <h1>Principles for judging whether an AI system <em>actually</em> holds up.</h1>
       <p class="hero__sub">%(total)d short, sourced patterns for people who build, buy, or design with AI. <a href="guide.html">How to use this guide</a></p>
       <div class="hero__actions">
         <a class="btn btn--accent" href="#start-here">Start here</a>
-        <span class="hero__or">Need questions for a specific moment?</span>
-        <span class="hero__lists">%(lists)s</span>
+        <a class="btn btn--outline" href="tools.html">Browse the tools</a>
       </div>
     </div>
-    <p class="hero__meta">Updated %(updated_h)s<br><a href="feed.xml">RSS</a> · <a href="changelog.html">Changelog</a></p>
   </section>
   %(start)s
   <section class="patterns" id="patterns" aria-labelledby="patterns-h">
     <div class="patterns__head">
       <h2 id="patterns-h">All %(total)d patterns</h2>
-      <p class="patterns__why"><strong>Why these %(total)d?</strong> They are an editorial selection, not a systematic review: recurring ways AI evaluation goes wrong that have published research behind them. Another reasonable list would differ. Each page says whether its name is an established term or this site’s own. <a href="methodology.html#selection">How they were chosen and checked</a>.</p>
+      <p class="patterns__why">An editorial selection of recurring ways AI evaluation goes wrong, each with published research behind it. <a href="methodology.html#selection">How they were chosen</a>.</p>
     </div>
     <div class="since" data-since hidden>
       <span class="since__badge" data-since-badge></span>
@@ -655,17 +653,12 @@ def build_index():
     </div>
     <div class="toolbar">
       <div class="toolbar__js" data-js-only hidden>
-        <div class="seg seg--ink" role="group" aria-label="View">
-          <button type="button" data-view-btn="grid" aria-pressed="true">Grid</button>
-          <button type="button" data-view-btn="category" aria-pressed="false">By category</button>
-        </div>
         <div class="seg seg--rule" role="group" aria-label="Filter by role">
           <button type="button" data-role-btn="all" aria-pressed="true">All roles</button>
           <button type="button" data-role-btn="building" aria-pressed="false">Building</button>
           <button type="button" data-role-btn="buying" aria-pressed="false">Buying</button>
           <button type="button" data-role-btn="designing" aria-pressed="false">Designing</button>
         </div>
-        <a class="btn btn--outline btn--sm toolbar__brief" href="brief.html" data-collection-link="brief.html">Quick brief<span data-collection-badge hidden> (<span data-collection-count>0</span>)</span></a>
       </div>
       <div class="toolbar__jump" data-jump><span class="toolbar__label">Jump to</span>%(chips)s</div>
       <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
@@ -685,8 +678,6 @@ def build_index():
 """ % {
         "total": total,
         "updated": SITE["updated"],
-        "updated_h": fmt_date(SITE["updated"]),
-        "lists": lists,
         "start": start_here(),
         "chips": "".join(chips),
         "sections": "".join(sections),
@@ -1102,10 +1093,10 @@ AIRR = load_airr()
 
 def tool_page(title, desc, current, intro_html, sections_html, source_note):
     body = """<main id="main" class="page page--tool">
-  <header class="page__head"><p class="eyebrow">Tool</p><h1>%s</h1>%s</header>
+  <header class="page__head">%s<h1>%s</h1>%s</header>
   %s
   <p class="page__note">%s</p>
-</main>""" % (esc(title), intro_html, sections_html, source_note)
+</main>""" % (TOOL_EYEBROW, esc(title), intro_html, sections_html, source_note)
     return layout(title, desc, body, current=current)
 
 
@@ -1121,8 +1112,8 @@ def build_rubric():
         '<p class="page__lede">A quick scoring checklist for judging a single AI feature or design. Each of the six groups has three checks. '
         'Use it in a design critique or before a launch review, then follow the checks that fail back to the patterns.</p>'
     )
-    note = "This page is a reference list of the checks: it does not calculate a score. It is a design-review aid, not a standard or a compliance test. Check numbers (A1, H2, and so on) are labels used on this site. They are unrelated to the Tier labels on the Readiness Review."
-    write("design-rubric.html", tool_page("AI Design Evaluation Rubric", "An 18-check rubric for evaluating an AI feature across agency, transparency, honesty, equity, real reduction, and failure design.", "rubric", intro, "".join(secs), note))
+    note = "This page is a reference list of the checks: it does not calculate a score. It is a design-review aid, not a standard or a compliance test. Check numbers (A1, H2, and so on) are labels used on this site. They are unrelated to the Tier labels on the readiness review."
+    write("design-rubric.html", tool_page("Design rubric", "An 18-check rubric for evaluating an AI feature across agency, transparency, honesty, equity, real reduction, and failure design.", "rubric", intro, "".join(secs), note))
 
 
 REVIEW_SOURCES = {
@@ -1172,7 +1163,7 @@ def build_review():
     )
     note = (
         "This page lists the instrument (AIRR v%s). This page does not score a system or assign a tier; use it as a checklist. "
-        "Tiers: Tier 1 to Tier 3 are this instrument\u2019s own risk tiers, running from lower to higher risk. They are not EU AI Act risk categories and are unrelated to the check labels on the Design Rubric. "
+        "Tiers: Tier 1 to Tier 3 are this instrument\u2019s own risk tiers, running from lower to higher risk. They are not EU AI Act risk categories and are unrelated to the check labels on the design rubric. "
         "A Gate badge marks a criterion treated as a gate: it should be met before launch for a feature at that tier or higher. \u201cGate \u00b7 Tier 2\u201d applies at Tier 2 and Tier 3; \u201cGate \u00b7 Tier 3\u201d applies at Tier 3 only. "
         "Criteria with no badge are not gates. The page does not say how to place a feature in a tier; the five screening questions are the starting point for that judgment."
     ) % esc(AIRR["instrument"]["version"])
@@ -1183,7 +1174,7 @@ def build_review():
                 used.append(r)
     key = "".join('<li id="%s"><strong>%s</strong> <span>%s</span></li>' % (src_id(r), esc(r), esc(REVIEW_SOURCES.get(r, ""))) for r in used)
     secs.append('<section class="tool-sec" aria-labelledby="sources"><h2 id="sources"><span class="tool-sec__code">Key</span>Sources <span class="tool-sec__tag">\u2014 what each \u201cBased on\u201d label refers to</span></h2><ul class="src-key">%s</ul></section>' % key)
-    write("readiness-review.html", tool_page("AI Readiness Review", "A 27-criterion readiness review for AI features, with screening questions and references to the EU AI Act, NIST, ISO/IEC 42001, WCAG 2.2, and HAX/PAIR guidelines.", "review", intro, "".join(secs), note))
+    write("readiness-review.html", tool_page("Readiness review", "A 27-criterion readiness review for AI features, with screening questions and references to the EU AI Act, NIST, ISO/IEC 42001, WCAG 2.2, and HAX/PAIR guidelines.", "review", intro, "".join(secs), note))
 
 
 # ---------------------------------------------------------------- simple pages
@@ -1288,7 +1279,7 @@ def build_about():
     <li><strong>The checklist’s phases and stakes levels:</strong> %(phases)d phases and %(stakes)d levels of stakes, and where each pattern’s question sits.</li>
     <li><strong>The models in the guide chapters,</strong> each marked in the text: the %(n_stages)d-stage maturity path, the %(n_tiers)d risk tiers and the minimum evidence for each, and the sequences in the Playbook.</li>
     <li><strong>Rules of thumb,</strong> marked as such where they appear: for prompt variants, several, starting with at least three to five; for runs per item, more than one, at least three for stochastic outputs; for human labels to check a judge, a few dozen as a first screen, more when differences are small; and a few dozen outputs to read. They are starting points from this guide, not standards and not findings of the studies cited nearby.</li>
-    <li><strong>The tools’ content:</strong> the %(n_tpl)d templates, the Design Rubric’s %(n_rubric)d checks, and the Readiness Review’s %(n_airr)d criteria, tiers, and gates, along with which standards each criterion is based on. The standards themselves are not this guide’s.</li>
+    <li><strong>The tools’ content:</strong> the %(n_tpl)d templates, the design rubric’s %(n_rubric)d checks, and the readiness review’s %(n_airr)d criteria, tiers, and gates, along with which standards each criterion is based on. The standards themselves are not this guide’s.</li>
   </ul>
   <p>When a sentence in the guide chapters is this guide’s own, it says so in the text. See “How to read the labels” at the top of the <a href="playbook.html">Playbook</a>.</p></section>
 """ % own
@@ -1372,7 +1363,7 @@ def build_guide_hub():
     body = """<main id="main" class="page page--prose page--hub">
   <header class="page__head"><p class="eyebrow">Guide</p><h1>Guide to AI evaluation</h1>
   <p class="page__lede">The patterns are the core of this site. The guide is the order to read everything else in: four short chapters, starting with a worked example, then question lists for the moment you are in, then reference pages.</p></header>
-  <p class="hub__quick">Short on time? Pick a role under <a href="index.html#start-here">Start here</a> on the home page, or go straight to <a href="use-it-now.html">Use it now</a> for questions you can ask today.</p>
+  <p class="hub__quick">Short on time? Pick a role under <a href="index.html#start-here">Start here</a>, or use the <a href="use-it-now.html">questions to ask</a> today.</p>
   <section aria-labelledby="how"><h2 id="how">How this guide works</h2>
   <p>%(arc)s</p></section>
   <section aria-labelledby="order"><h2 id="order">Read in this order</h2>
@@ -1383,11 +1374,31 @@ def build_guide_hub():
   <section aria-labelledby="reference"><h2 id="reference">Reference</h2>
   <ul class="chapters">%(reference)s</ul></section>
   <section aria-labelledby="apply"><h2 id="apply">Apply it to your own case</h2>
-  <p>The <a href="situation-finder.html">situation finder</a> and <a href="claim-checker.html">claim checker</a> match your text to the patterns that apply. Collect patterns with the Add buttons for a <a href="brief.html">quick brief</a> or a printable <a href="checklist.html">checklist</a>. All the tools are under Tools in the menu.</p></section>
+  <p>The <a href="situation-finder.html">situation finder</a> and <a href="claim-checker.html">claim checker</a> match your text to the patterns that apply. Collect patterns with the Add buttons for a <a href="brief.html">quick brief</a> or a printable <a href="checklist.html">checklist</a>. See <a href="tools.html">all the tools</a>.</p></section>
   %(follow)s
 </main>""" % {"chapters": chapters, "playbooks": playbooks, "reference": reference, "follow": follow_box(),
         "arc": 'This guide is built around three moves. <strong>Choose a claim</strong>: write down exactly what is being claimed and what decision depends on it. <strong>Test it</strong>: find the patterns that apply and ask their questions, in order, of the evidence behind the claim. <strong>Decide</strong> what you can conclude and what you still cannot, and say both. The <a href="walkthrough.html">walkthrough</a> does all three slowly, on three real published cases.'}
     write("guide.html", layout("Guide", "Where to start with AI evaluation and what to read next: four chapters in order, question lists by situation, and reference pages.", body, current=None))
+
+
+def build_tools_hub():
+    """tools.html: every tool on one page, grouped by the job it helps with."""
+    groups = ""
+    for heading, items in TOOLS:
+        rows = "".join(
+            '<li class="chapter"><div><a class="chapter__title" href="%s">%s</a><p>%s</p></div></li>' % (f, esc(t), esc(typo(d)))
+            for f, t, d in items
+        )
+        sid = slugify(heading)
+        groups += '<section aria-labelledby="%s"><h2 id="%s">%s</h2><ul class="chapters chapters--plain">%s</ul></section>' % (sid, sid, esc(heading), rows)
+    body = """<main id="main" class="page page--prose page--hub">
+  <header class="page__head"><p class="eyebrow">Tools</p><h1>Tools</h1>
+  <p class="page__lede">Pick the job in front of you. Everything runs in your browser, and nothing you type is sent anywhere.</p></header>
+  %(groups)s
+  <section aria-labelledby="collect"><h2 id="collect">From the patterns</h2>
+  <p>Use the Add buttons on the <a href="index.html#patterns">patterns</a> to collect a set, then turn it into a <a href="brief.html">quick brief</a> or a printable <a href="checklist.html">checklist</a>.</p></section>
+</main>""" % {"groups": groups}
+    write("tools.html", layout("Tools", "Every tool in the AI Evaluation Field Guide, grouped by job: questions to ask, a claim checker, a test runner, sample size, a design rubric, a readiness review and templates.", body, current="tools"))
 
 
 def glossary_jsonld():
@@ -1408,7 +1419,7 @@ def build_guide_pages():
         md_blocks(overview),
     )
     pragmatic = manuscript_region("## Being Pragmatic", "## Playbook")
-    guide_page("being-pragmatic.html", "Being Pragmatic", chapter_eyebrow("being-pragmatic.html"), "How to do AI evaluation inside a real team with deadlines, limited budget, and a model that changed last Tuesday.", "", md_blocks(pragmatic))
+    guide_page("being-pragmatic.html", "Being pragmatic", chapter_eyebrow("being-pragmatic.html"), "How to do AI evaluation inside a real team with deadlines, limited budget, and a model that changed last Tuesday.", "", md_blocks(pragmatic))
 
     field = manuscript_region("## Playbook", "## Glossary")
     # split the eval card template out of the regular flow
@@ -1481,7 +1492,7 @@ def build_situation_finder():
     body = """<main id="main" class="page page--claim" data-page="situation">
   <div class="claim">
     <section class="claim__input" aria-labelledby="sit-h">
-      <p class="eyebrow eyebrow--muted">Tool</p>
+      %s
       <h1 id="sit-h">Find your patterns</h1>
       <p class="page__lede">Describe where you are with an AI system: what you are building or buying, how you test it, who it affects. You get the patterns worth checking first, why each applies, and a question to ask.</p>
       <label class="field-label" for="sit-text">Your situation</label>
@@ -1500,7 +1511,7 @@ def build_situation_finder():
     <p>Your description is scanned for situations a careful reader would recognize, such as buying a model, using an AI grader, or launching to real users. You can add or remove any of them. Each situation maps to the patterns that matter most for it, using the manuscript\u2019s Playbook and Being Pragmatic. Patterns are ranked by how many of your situations point to them and how strongly: the top five are where to start, the next six are likely to matter, and the rest are worth a look. This is a reading aid, not an assessment of your system.</p>
     <details><summary>Show the rules</summary>%s</details>
   </section>
-</main>""" % (esc(sf["example"]), chips, rules)
+</main>""" % (TOOL_EYEBROW, esc(sf["example"]), chips, rules)
     write("situation-finder.html", layout("Find your patterns", "Describe your situation with an AI system and see which patterns to check first, why each applies, and what to ask.", body, current="situation", data=True, scripts=("situation.js",)))
 
 
@@ -1521,14 +1532,14 @@ def build_room():
   <p class="room__laws">Why: %s</p>
 </section>""" % (m["id"], m["id"], m["id"], esc(typo(m["heard"])), qs, esc(typo(m["good"])), weak, laws)
     body = """<main id="main" class="page page--room" data-page="room">
-  <header class="page__head"><p class="eyebrow eyebrow--muted">Tool</p><h1>Use it now</h1>
+  <header class="page__head">%s<h1>Questions to ask</h1>
   <p class="page__lede">%s</p></header>
   <div class="room__grid">%s</div>
   <p class="room__editorial">%s</p>
   <p class="room__foot">Want the full reasoning? Each pattern page has the evidence and sources. Reviewing a specific claim? Try the <a href="claim-checker.html">claim checker</a>. Longer lists: <a href="questions-to-ask-ai-vendor.html">buying an AI model or vendor</a>, <a href="ai-launch-review-questions.html">a launch review</a>, <a href="how-to-build-an-ai-evaluation.html">building an evaluation</a>. Templates you can copy: <a href="templates.html">vendor questionnaire, eval plan, results report</a>. Real examples: <a href="case-studies.html">case studies</a>. How many items is enough: <a href="sample-size.html">sample size and error bars</a>.</p>
   <p class="room__status" role="status" aria-live="polite" data-room-status></p>
-</main>""" % (esc(typo(ROOM["intro"])), cards, esc(typo(ROOM["weakNote"])))
-    write("use-it-now.html", layout("Use it now", "Friendly questions you can use today when someone shares an AI result at work, with what a good answer sounds like.", body, current="room", data=True, scripts=("room.js",)))
+</main>""" % (TOOL_EYEBROW, esc(typo(ROOM["intro"])), cards, esc(typo(ROOM["weakNote"])))
+    write("use-it-now.html", layout("Questions to ask", "Friendly questions you can use today when someone shares an AI result at work, with what a good answer sounds like.", body, current="room", data=True, scripts=("room.js",)))
 
 
 def build_claim_checker():
@@ -1541,7 +1552,7 @@ def build_claim_checker():
     body = """<main id="main" class="page page--claim" data-page="claim">
   <div class="claim">
     <section class="claim__input" aria-labelledby="claim-h">
-      <p class="eyebrow eyebrow--muted">Tool</p>
+      %s
       <h1 id="claim-h">Check a claim</h1>
       <p class="page__lede">Paste a claim about an AI system. You get the patterns worth checking, why, and a question to ask for each. Not checking a claim? <a href="situation-finder.html">Describe your situation</a> instead.</p>
       <label class="field-label" for="claim-text">The claim</label>
@@ -1560,13 +1571,13 @@ def build_claim_checker():
     <p>Each claim type maps to the patterns a careful reader would check first, using the manuscript\u2019s Playbook and red-flag table. A few phrases (such as \u201cinternal benchmark\u201d or \u201csuperhuman\u201d) add matches of their own. A pattern that matches more than one type moves up a step. The strongest matches are shown first, and lower-fit ones sit behind a button so they do not crowd the rest. If no claim type is detected, you are told so rather than shown a list. This is a keyword matcher, a reading aid and not an assessment of the claim.</p>
     <details><summary>Show the rules</summary>%s</details>
   </section>
-</main>""" % (chips, rules)
-    write("claim-checker.html", layout("Claim checker", "Paste a claim about an AI system and see which patterns apply, why, and what to ask.", body, current="claim", data=True, scripts=("claim-match.js", "claim-checker.js")))
+</main>""" % (TOOL_EYEBROW, chips, rules)
+    write("claim-checker.html", layout("Check a claim", "Paste a claim about an AI system and see which patterns apply, why, and what to ask.", body, current="claim", data=True, scripts=("claim-match.js", "claim-checker.js")))
 
 
 def build_brief():
     body = """<main id="main" class="page page--brief" data-page="brief">
-  <header class="page__head"><p class="eyebrow eyebrow--muted">Learn</p><h1>Quick brief</h1>
+  <header class="page__head"><p class="eyebrow"><a href="index.html">Patterns</a></p><h1>Quick brief</h1>
   <p class="page__lede">Pick any patterns and get a short overview you can read in a few minutes. It links to the full pattern pages and their sources.</p></header>
   <details class="brief__picker no-print" data-brief-picker><summary data-picker-summary>Choose patterns</summary>
     <div class="brief__presets" data-brief-presets></div>
@@ -1592,7 +1603,7 @@ def build_checklist():
     write("js/checklist-data.js", "/* Generated by build/build.py. Do not edit. */\nwindow.LAICL = %s;\n" % json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     body = """<main id="main" class="page page--checklist" data-page="checklist">
   <div class="checklist-controls no-print">
-    <p class="eyebrow eyebrow--muted">Tool</p>
+    <p class="eyebrow"><a href="index.html">Patterns</a></p>
     <h1>Build a printable checklist</h1>
     <p class="page__lede">Pick a starting set of patterns, choose how much is at stake, and print or save a one-sheet checklist. Questions are grouped by when you would ask them: before you buy, before you launch, and after launch.</p>
     <div class="seg seg--rule seg--wrap" role="group" aria-label="Preset" data-presets></div>
@@ -1651,11 +1662,9 @@ def page_search_entries():
     pages = [("guide.html", "Guide to AI evaluation", "Where to start and what to read next.")]
     pages += [(f, t, d) for f, t, d in GUIDE_CHAPTERS + GUIDE_REFERENCE]
     pages += [(pg["file"], pg["title"], pg["for"]) for pg in INTENT_PAGES]
+    pages += [("tools.html", "Tools", "Every tool on the site, grouped by the job it helps with.")]
+    pages += [(f, t, d) for _, items in TOOLS for f, t, d in items if f in ("use-it-now.html", "test-runner.html", "claim-checker.html", "situation-finder.html")]
     pages += [
-        ("use-it-now.html", "Use it now", "Questions to ask when someone shares an AI result."),
-        ("test-runner.html", "Test it yourself", "Run your own tasks through an AI tool, grade the answers, and get a score with its range."),
-        ("claim-checker.html", "Claim checker", "Paste a claim and see which patterns apply."),
-        ("situation-finder.html", "Find your patterns", "Describe your situation and see which patterns to check first."),
         ("brief.html", "Quick brief", "Pick patterns and get a short overview."),
         ("checklist.html", "Checklist builder", "Build a printable checklist of questions."),
     ]
@@ -1716,7 +1725,7 @@ INTENT_PAGES = [
         "short": "Launch review",
         "cta": "AI launch review questions",
         "for": "For the last review before an AI feature ships. Questions about reliability, edge cases and real-world use.",
-        "see": 'For the warning signs to look for, see <a href="playbook.html#3-red-flags">Playbook: red flags</a>. For a longer checklist, see the <a href="readiness-review.html">Readiness Review</a>.',
+        "see": 'For the warning signs to look for, see <a href="playbook.html#3-red-flags">Playbook: red flags</a>. For a longer checklist, see the <a href="readiness-review.html">readiness review</a>.',
         "title": "Questions for an AI launch review",
         "desc": "Questions to ask before launching an AI feature, covering reliability, edge cases, real-world conditions, and how people will use it.",
         "lede": "A launch review is the last cheap moment to ask what the evaluation did not cover. These questions come from the patterns most relevant to shipping an AI feature, each with its evidence.",
@@ -1753,18 +1762,18 @@ def build_intent_pages():
   <p class="page__see">%(see)s</p>
   <p><a class="btn btn--ink btn--sm" href="checklist.html?preset=%(preset)s">Print this as a one-page checklist</a></p></header>
   %(secs)s
-  <p class="page__note">Other playbooks: %(others)s. Shorter, friendlier questions for common moments are in <a href="use-it-now.html">Use it now</a>. Back to the <a href="guide.html">guide</a>.</p>
+  <p class="page__note">Other playbooks: %(others)s. Shorter, friendlier questions for common moments are in <a href="use-it-now.html">Questions to ask</a>. Back to the <a href="guide.html">guide</a>.</p>
 </main>""" % {"nav": guide_nav(pg["file"]), "title": esc(pg["title"]), "lede": esc(typo(pg["lede"])), "see": pg["see"], "preset": pg["preset"], "secs": secs, "others": others}
         write(pg["file"], layout(pg["title"], pg["desc"], body, current=None))
 
 
 # ---------------------------------------------------------------- practitioner pages: sample size, cases, templates
-def practitioner_page(fname, title, desc, current, intro_html, sections_html, note, scripts=(), eyebrow="Tool"):
+def practitioner_page(fname, title, desc, current, intro_html, sections_html, note, scripts=(), eyebrow=TOOL_EYEBROW):
     body = """<main id="main" class="page page--prose page--practice">
-  <header class="page__head"><p class="eyebrow">%s</p><h1>%s</h1>%s</header>
+  <header class="page__head">%s<h1>%s</h1>%s</header>
   %s
   <p class="page__note">%s</p>
-</main>""" % (esc(eyebrow), esc(title), intro_html, sections_html, note)
+</main>""" % (eyebrow, esc(title), intro_html, sections_html, note)
     write(fname, layout(title, desc, body, current=current, scripts=scripts))
 
 
@@ -1976,12 +1985,12 @@ def build_test_runner():
         law_link("prompt-sensitivity"), law_link("the-averaging-trap"), law_link("the-baseline-rule"),
     )
     body = """<main id="main" class="page page--prose page--practice" data-page="test-runner">
-  <header class="page__head"><p class="eyebrow">Tool</p><h1>Test it yourself</h1>%s</header>
+  <header class="page__head">%s<h1>Test an AI tool</h1>%s</header>
   %s
   <p class="page__note">A first check, not a full evaluation. For a decision that matters, see <a href="how-to-build-an-ai-evaluation.html">how to build an AI evaluation</a> and <a href="sample-size.html">sample size and error bars</a>.</p>
-</main>""" % (lede, quick + setup + run + res + how)
+</main>""" % (TOOL_EYEBROW, lede, quick + setup + run + res + how)
     write("test-runner.html", layout(
-        "Test it yourself",
+        "Test an AI tool",
         "Run your own tasks through any AI tool, grade the answers, and get a score with its range, consistency and a comparison. Runs in your browser.",
         body, current="test-runner", scripts=("sample-size.js", "test-core.js", "test-runner.js")))
 
@@ -2009,11 +2018,11 @@ def build_cases():
     intro = '%s<p class="case__note"><strong>Read this first.</strong> %s</p><nav aria-label="Cases"><ul class="case__toc">%s</ul></nav>' % (lede, esc(typo(CASES["note"])), toc)
     practitioner_page(
         "case-studies.html",
-        "AI evaluation case studies",
+        "Case studies",
         "Seven documented cases, each mapped to the evaluation patterns it shows, with the check that helps and a link to the primary source.",
-        "cases", "", intro + "".join(secs) + '<p>To turn these into questions you can ask, see <a href="use-it-now.html">Use it now</a> and the <a href="templates.html">templates</a>. The numbers and wording above follow each source; for anything you plan to repeat, read the source.</p>',
+        "cases", "", intro + "".join(secs) + '<p>To turn these into questions you can ask, see <a href="use-it-now.html">Questions to ask</a> and the <a href="templates.html">templates</a>. The numbers and wording above follow each source; for anything you plan to repeat, read the source.</p>',
         "Each case was checked against the abstract or full text of the linked source. Spot a mistake? Every pattern page has a Report it link, or use the contact page.",
-        eyebrow="Evidence in practice",
+        eyebrow='<p class="eyebrow"><a href="guide.html">Guide</a></p>',
     )
 
 
@@ -2110,7 +2119,7 @@ def build_walkthrough():
     outro = (
         '<section class="walk walk--next" id="your-turn" aria-labelledby="your-turn-h"><h2 id="your-turn-h">Now try it on a claim you have</h2>'
         '<p>Write down the claim and the decision that depends on it. Then:</p>'
-        '<ul><li>Paste the claim into the <a href="claim-checker.html">Claim checker</a> to see which patterns apply.</li>'
+        '<ul><li>Paste the claim into the <a href="claim-checker.html">claim checker</a> to see which patterns apply.</li>'
         '<li>Describe your situation in <a href="situation-finder.html">Find your patterns</a> to see which to check first.</li>'
         '<li>Fill in a <a href="templates.html">template</a> (the eval plan one-pager is the place to write down the decision) before you run anything.</li></ul>'
         '<p>The <a href="case-studies.html">case studies</a> page has more cases, each with its primary source. The numbers and wording above follow each source; for anything you plan to repeat, read the source.</p></section>'
@@ -2167,7 +2176,7 @@ def build_templates():
     intro = lede + '<p>They are licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>: copy, adapt, and share them with credit to the AI Evaluation Field Guide. They are starting points, not a standard, and filling one in does not by itself show that an evaluation is sound. Delete what does not fit and add what does.</p>'
     practitioner_page(
         "templates.html",
-        "Templates for AI evaluation",
+        "Templates",
         "Downloadable templates: an AI vendor questionnaire with good answers and red flags, an eval plan one-pager, and a results-reporting template.",
         "templates", intro, "".join(secs),
         "Questions in the vendor questionnaire come from the pattern pages. Worked examples in the templates use invented numbers for layout only. See also the sample-size page and case studies.",
@@ -2207,7 +2216,7 @@ def build_methodology():
   </ul>
   <p>Limits of the re-audit. Some sources could not be read in full: paywalled journal articles, some conference papers in the ACM Digital Library, books, and recent legal texts were checked against abstracts, publisher records, or secondary descriptions, and the pages are worded to match what could be verified. Whether a preprint has since been published in a journal was not checked exhaustively. The re-audit was carried out by the site\u2019s author with AI-assisted checking, not by an outside expert, so errors may remain. If you find one, please report it.</p></section>
   <section><h2 id="tools">The tools</h2>
-  <p>The claim checker, Find your patterns, the checklist, the quick brief, and Use it now are reading aids. The claim checker and Find your patterns match your text against published rules, which you can read on each page. They do not assess a system, and they run in your browser. The Design Rubric and Readiness Review are checklists. They do not calculate a score. The <a href="test-runner.html">test runner</a> keeps score on answers you collect and grade yourself; it does not call or assess any system on its own. The <a href="sample-size.html">sample-size calculators</a> apply standard formulas, listed on that page and checked by a test script in the site repository. The <a href="case-studies.html">case studies</a> summarize published studies and link to each primary source. The <a href="templates.html">templates</a> are editorial starting points.</p></section>
+  <p>The claim checker, Find your patterns, the checklist, the quick brief, and Questions to ask are reading aids. The claim checker and Find your patterns match your text against published rules, which you can read on each page. They do not assess a system, and they run in your browser. The design rubric and readiness review are checklists. They do not calculate a score. The <a href="test-runner.html">test runner</a> keeps score on answers you collect and grade yourself; it does not call or assess any system on its own. The <a href="sample-size.html">sample-size calculators</a> apply standard formulas, listed on that page and checked by a test script in the site repository. The <a href="case-studies.html">case studies</a> summarize published studies and link to each primary source. The <a href="templates.html">templates</a> are editorial starting points.</p></section>
   <section><h2 id="not-covered">What this guide does not cover</h2>
   <p>These are gaps, not oversights. Each is a field of its own, and the guide treats it only briefly or not at all.</p>
   <ul>
@@ -2217,14 +2226,14 @@ def build_methodology():
     <li><strong>Safety and red-team methods.</strong> <a href="patterns/presence-not-absence.html">Presence, Not Absence</a> explains why a failure to find a risk is weak evidence. How to run a red-team exercise, design adversarial tests, or assess dangerous capabilities is not covered.</li>
     <li><strong>Validating an AI grader.</strong> <a href="patterns/judge-bias.html">Judge Bias</a> says to check a grader against people on a sample, and the <a href="playbook.html">Playbook</a> (step 8) names a chance-corrected agreement measure (Cohen’s kappa), shows how wide the interval is on a small label set (45 matches out of 50 gives about 79%% to 96%%), and suggests a few dozen labels as a first screen. It does not explain how to compute or interpret agreement measures, how to choose a label count for a target precision, rubric design for judges, or judge calibration.</li>
     <li><strong>Building evaluation sets at scale.</strong> Sampling, annotation pipelines, quality control, and keeping a set fresh over time are not covered.</li>
-    <li><strong>Fairness auditing, privacy, security, and legal compliance.</strong> These are touched on by the Readiness Review, which points to standards, but they are not treated as evaluation methods here.</li>
+    <li><strong>Fairness auditing, privacy, security, and legal compliance.</strong> These are touched on by the readiness review, which points to standards, but they are not treated as evaluation methods here.</li>
     <li><strong>Evidence from the last few months.</strong> Each pattern shows when its evidence was last checked. Newer work may not be reflected yet.</li>
   </ul>
   <p>If you know a good source for any of these, please say so through the contact page.</p></section>
   <section><h2 id="not">What this guide is not</h2>
   <ul>
     <li>It is not a ranking or benchmark of any AI model or vendor.</li>
-    <li>It is not legal, regulatory, or compliance advice, though the Readiness Review points to standards that are relevant.</li>
+    <li>It is not legal, regulatory, or compliance advice, though the readiness review points to standards that are relevant.</li>
     <li>It is not peer reviewed, and no outside reviewer has signed off on any pattern yet.</li>
   </ul></section>
   <section><h2 id="changes">How it changes</h2>
@@ -2242,7 +2251,7 @@ def build_privacy():
     <li><strong>This site uses Google Analytics</strong> to count visits. Google receives your IP address, the page you view, and your browser and device details.</li>
     <li><strong>Google Fonts</strong> also receives your IP address and browser details when the fonts load.</li>
     <li><strong>My patterns is stored in your browser</strong> (local storage), on your device. The list itself is not sent anywhere, but when you open the brief or checklist your selection appears in the page address, which Google Analytics receives (see below).</li>
-    <li>What you type into the claim checker, Find your patterns, the checklist, the quick brief, Use it now, and the test runner stays in your browser.</li>
+    <li>What you type into the claim checker, Find your patterns, the checklist, the quick brief, Questions to ask, and the test runner stays in your browser.</li>
   </ul></section>
   <section><h2 id="analytics">Google Analytics</h2>
   <p>Every page loads Google Analytics (measurement ID %(ga)s) from Google\u2019s servers. Each page view sends Google the page address, the page you came from, your IP address, and your browser, device, and language details. Google uses the IP address to estimate roughly where visitors are. This site\u2019s code does not apply any extra IP-masking setting. It does not turn off Google\u2019s advertising-related storage outside the regions below, and it does not set user IDs or send anything you type. Depending on how the Google Analytics property is configured, which the page code does not control, Google may also record events such as outbound link clicks and scrolling.</p>
@@ -2256,7 +2265,7 @@ def build_privacy():
   <h2 id="hosting">Hosting</h2>
   <p>As with any website, the server that delivers these pages receives your IP address and request details, and may keep standard server logs.</p></section>
   <section><h2 id="your-device">What stays on your device</h2>
-  <p>The claim checker, Find your patterns, the checklist, the quick brief, Use it now, and the test runner run in your browser. What you type into them is not sent anywhere. The Share and Copy buttons use only your device\u2019s clipboard or share menu.</p>
+  <p>The claim checker, Find your patterns, the checklist, the quick brief, Questions to ask, and the test runner run in your browser. What you type into them is not sent anywhere. The Share and Copy buttons use only your device\u2019s clipboard or share menu.</p>
   <p>The site saves three things in your browser\u2019s local storage. None is sent to the site\u2019s server or to Google by this site\u2019s code.</p>
   <ul>
     <li><strong>My patterns:</strong> the numbers of the patterns you add with the Add buttons, so they are still there on your next visit and on the brief and checklist pages.</li>
@@ -2346,6 +2355,7 @@ def main():
     build_changelog()
     build_about()
     build_guide_pages()
+    build_tools_hub()
     build_situation_finder()
     build_claim_checker()
     build_room()

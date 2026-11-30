@@ -1,4 +1,4 @@
-/* Use it now: tap a question to copy it. */
+/* Questions to ask: tap a question to copy it. */
 (function () {
   'use strict';
   var status = document.querySelector('[data-room-status]');

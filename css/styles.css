@@ -106,9 +106,9 @@ textarea { font: inherit; }
 }
 .wordmark__text { font: 500 var(--fs-wordmark)/1 var(--font-display); }
 .site-nav { margin-left: auto; display: flex; align-items: center; gap: var(--space-6); font: 500 var(--fs-nav)/1.2 var(--font-body); white-space: nowrap; }
-.site-nav a, .nav-group summary { color: var(--ink); text-decoration: none; padding: 4px 0; }
-.site-nav a:hover, .nav-group summary:hover { color: var(--accent); }
-.site-nav a[aria-current], .nav-group summary[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
+.site-nav a { color: var(--ink); text-decoration: none; padding: 4px 0; }
+.site-nav a:hover { color: var(--accent); }
+.site-nav a[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: 6px; }
 .header-actions { display: flex; align-items: center; gap: var(--space-2); }
 .search-btn, .menu-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 var(--space-3);
@@ -118,15 +118,6 @@ textarea { font: inherit; }
 .menu-btn { display: none; }
 html:not(.js) .search-btn { display: none; }
 kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); padding: 2px 5px; color: var(--muted); background: var(--paper); }
-
-/* Tools dropdown: a <details>, so it opens without JavaScript. */
-.nav-group { position: relative; }
-.nav-group summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-.nav-group summary::-webkit-details-marker { display: none; }
-.nav-group summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
-.nav-group__menu { position: absolute; top: calc(100% + 10px); left: -16px; min-width: 220px; background: var(--paper); border: 1px solid var(--ink); padding: var(--space-2) var(--space-4); z-index: 30; display: flex; flex-direction: column; }
-.nav-group__menu a { padding: 10px 0; border-bottom: 1px solid var(--rule-faint); }
-.nav-group__menu a:last-child { border-bottom: 0; }
 
 .site-footer {
   margin-top: var(--space-11); padding: var(--space-5) var(--page-gutter); border-top: var(--border);
@@ -146,8 +137,6 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .hero h1 { font: 400 var(--fs-hero-compact)/1.05 var(--font-display); letter-spacing: -0.015em; }
 .hero h1 em { font-style: italic; }
 .hero__sub { margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--fs-body); }
-.hero__meta { font: 400 var(--fs-mono)/1.7 var(--font-mono); color: var(--muted); text-align: right; white-space: nowrap; }
-.hero__meta a { color: var(--accent); }
 .hero--category h1 { font-size: var(--fs-title-index-alt); }
 
 .since {
@@ -192,10 +181,8 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .law-card--soon:hover { background: transparent; border-color: var(--rule-soon); }
 .law-card--soon .law-card__no, .law-card--soon .law-card__quote, .law-card--soon .law-card__cta { color: var(--muted-soon); }
 
-/* Home: hero actions, Start here, pattern list, By category layout (same markup as Grid, laid out as columns). */
+/* Home: hero actions, Start here, pattern list. */
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
-.hero__or { font: 400 var(--fs-mono)/1.4 var(--font-mono); color: var(--muted); margin-left: var(--space-3); }
-.hero__lists { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .start { padding: var(--space-6) var(--page-gutter) var(--space-8); border-top: var(--border); background: var(--surface); }
 .start__head { max-width: 760px; margin-bottom: var(--space-6); }
 .start__head h2, .patterns__head h2, .follow h2, .follow h3 { font: 400 var(--fs-h2-category)/1.1 var(--font-display); }
@@ -220,20 +207,6 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .toolbar__js { display: contents; }
 
 /* By category: the Grid markup as five columns, one per category. */
-[data-view="category"] .patterns__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); align-items: start; padding: var(--space-6) var(--page-gutter) var(--space-2); }
-[data-view="category"] .category { padding: 0; }
-[data-view="category"] .category__head { display: block; border: 0; border-top: 2px solid var(--ink); background: var(--cat-bg); color: var(--cat-fg); padding: var(--space-3) 14px; margin: 0 0 var(--space-2); }
-[data-view="category"] .category__num { display: inline; font: 500 var(--fs-mono-xs)/1.4 var(--font-mono); color: inherit; }
-[data-view="category"] .category__count { display: inline; margin-left: var(--space-2); font: 500 var(--fs-mono-xs)/1.4 var(--font-mono); color: inherit; }
-[data-view="category"] .category__head h3 { font: 500 20px/1.2 var(--font-display); margin-top: 2px; }
-[data-view="category"] .card-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-[data-view="category"] .law-card { min-height: 0; padding: 14px 14px 14px; gap: 6px; }
-[data-view="category"] .law-item > .law-card { padding-bottom: 14px; padding-right: 76px; }
-[data-view="category"] .law-card__row .tag, [data-view="category"] .law-card__cta { display: none; }
-[data-view="category"] .law-card__no { color: var(--accent); font-size: var(--fs-mono-xs); }
-[data-view="category"] .law-card__title { font-size: var(--fs-catcol-title); line-height: 1.15; }
-[data-view="category"] .law-card__quote { font-size: var(--fs-card-quote-compact); }
-[data-view="category"] .law-item > .pick { right: 10px; top: 8px; bottom: auto; padding: 3px 7px; }
 
 /* ------------------------------------------------------------ 4 Law page */
 .crumbs {
@@ -465,6 +438,7 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .chapter__title { font: 500 22px/1.2 var(--font-display); color: var(--ink); }
 .chapter__title:hover { color: var(--accent); }
 .page--prose .chapter p { margin-top: var(--space-1); font-size: var(--fs-small); color: var(--ink-soft); }
+.chapters--plain .chapter { grid-template-columns: minmax(0, 1fr); }
 .hub__quick { font-size: var(--fs-small); color: var(--ink-soft); }
 .follow { margin: var(--space-9) var(--page-gutter) 0; padding: var(--space-5) var(--space-6); border: var(--border); background: var(--surface); max-width: 720px; }
 .page .follow { margin-left: 0; margin-right: 0; }
@@ -629,7 +603,6 @@ mark { background: var(--cat-5-bg); color: var(--cat-5-fg); padding: 0 1px; }
 .law-item > .pick--corner { right: 10px; top: 8px; bottom: auto; padding: 3px 7px; }
 .pick--inline { padding: 3px 8px; }
 .pick--btn { padding: 6px 10px; background: transparent; border-color: var(--ink); font: 500 var(--fs-mono)/1.2 var(--font-body); }
-.toolbar__brief { margin-left: 0; }
 
 .tray {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
@@ -704,7 +677,7 @@ body.has-tray { padding-bottom: 64px; }
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .claim { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 }
-@media (max-width: 1180px) {
+@media (max-width: 820px) {
   .site-header { flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
   .header-actions { margin-left: auto; }
   /* Without JavaScript the nav stays visible, wrapped under the wordmark. With it, the Menu button opens it. */
@@ -715,29 +688,16 @@ body.has-tray { padding-bottom: 64px; }
     display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0; position: absolute; left: 0; right: 0; top: 100%; background: var(--paper);
     border-bottom: 1px solid var(--ink); padding: var(--space-2) var(--page-gutter) var(--space-4); margin: 0; width: auto;
   }
-  .site-nav.is-open a, .site-nav.is-open summary { padding: 14px 0; min-height: 44px; border-bottom: 1px solid var(--rule-faint); display: flex; align-items: center; }
-  .js .nav-group summary { pointer-events: none; font: var(--fs-mono) var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 0 !important; padding-bottom: 4px; }
-  .js .nav-group summary::after { display: none; }
-  .js .nav-group__menu { position: static; border: 0; padding: 0; min-width: 0; }
-  .js .site-nav.is-open .nav-group__menu a { padding-left: var(--space-4); }
-  html:not(.js) .nav-group__menu { left: 0; }
+  .site-nav.is-open a { padding: 14px 0; min-height: 44px; border-bottom: 1px solid var(--rule-faint); display: flex; align-items: center; }
 }
 @media (max-width: 1000px) {
   .hero { flex-direction: column; align-items: flex-start; }
-  .hero__meta { text-align: left; }
 }
 @media (max-width: 1100px) {
   .start__grid { grid-template-columns: minmax(0, 1fr); }
-  [data-view="category"] .patterns__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 899px) {
-  [data-view="category"] .patterns__list { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  [data-view="category"] .law-card__quote { display: none; }
-  [data-view="category"] .law-item > .law-card { min-height: 48px; }
 }
 @media (max-width: 699px) {
   .hero h1 { font-size: 34px; }
-  .hero__or { margin-left: 0; width: 100%; }
   .chapter { grid-template-columns: 44px minmax(0, 1fr); }
   .card-grid { grid-template-columns: minmax(0, 1fr); }
   .toolbar { gap: var(--space-4); }
@@ -842,7 +802,6 @@ body.has-tray { padding-bottom: 64px; }
 details.is-entering { animation: none; }
 .is-leaving { animation: lai-leave var(--dur-fast) var(--ease-in) forwards; pointer-events: none; }
 details.is-entering > :not(summary) { animation: lai-enter var(--dur-slow) var(--ease-out) both; }
-.nav-group.is-entering > .nav-group__menu { animation-name: lai-drop; }
 
 /* Containers closing: content fades as the box shrinks; labels flip at the start, not the end. */
 details.is-collapsing > :not(summary) { opacity: 0; transform: translateY(calc(var(--rise) * -.5)); transition: opacity var(--dur) var(--ease-in), transform var(--dur) var(--ease-in); }
@@ -858,10 +817,6 @@ details.is-collapsing > :not(summary) { opacity: 0; transform: translateY(calc(v
 .reveal-in { transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
 @media print { .reveal-pending { opacity: 1 !important; transform: none !important; } }
 
-/* Tools dropdown chevron turns as it opens. */
-.nav-group summary::after { transition: transform var(--dur) var(--ease-in-out); }
-.nav-group[open] summary::after { transform: translateY(1px) rotate(-135deg); }
-
 /* Pressed checkmarks pop in. */
 .chip-toggle[aria-pressed="true"]::after, .tr-card .btn[aria-pressed="true"]::after {
   display: inline-block; margin-left: .25em; content: "\2713"; animation: lai-tick var(--dur) var(--ease-out);
@@ -874,7 +829,7 @@ details.is-collapsing > :not(summary) { opacity: 0; transform: translateY(calc(v
 .search-overlay.is-closing .search-dialog { animation: lai-pop-out var(--dur-fast) var(--ease-in) forwards; }
 
 /* Mobile menu drops open and lifts away on close. */
-@media (max-width: 1180px) {
+@media (max-width: 820px) {
   .js .site-nav.is-open { animation: lai-drop var(--dur-slow) var(--ease-out); }
   .js .site-nav.is-open.is-closing { animation: lai-fade-out var(--dur-fast) var(--ease-in) forwards; }
 }
@@ -975,7 +930,6 @@ details.is-collapsing > :not(summary) { opacity: 0; transform: translateY(calc(v
   .page--prose .walk__step { font-size: 20px; }
   .page--prose p.walk__told { font-size: 16px; }
 }
-.start__walk { margin-top: var(--space-2); font-size: var(--fs-small); color: var(--ink-soft); }
 
 /* ------------------------------------------------------------ Test runner */
 .tr-tasks { font: 400 var(--fs-mono)/1.6 var(--font-mono); }
