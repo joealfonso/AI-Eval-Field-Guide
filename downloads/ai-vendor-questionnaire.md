@@ -1,15 +1,15 @@
 <!--
 AI vendor questionnaire
-From the AI Evaluation Field Guide: https://evalfieldguide.com/templates
+From the AI Evaluation Field Guide: https://aievalfieldguide.com/templates
 Licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
-You may copy, adapt, and share this with attribution to "AI Evaluation Field Guide, evalfieldguide.com".
+You may copy, adapt, and share this with attribution to "AI Evaluation Field Guide, aievalfieldguide.com".
 -->
 
 # AI vendor questionnaire
 
 Send this to a vendor or internal team before you rely on an AI system. Ask for answers in writing, with the evidence attached. It has four parts: **A** evidence that the system works, **B** contract and operations, **C** data handling, and **D** security and misuse. Each question has a "good answer" and a "red flag", which describe what a specific, checkable reply looks like. Neither column is a pass or fail on its own: a weak answer can be fixed by evidence you have not seen yet.
 
-Parts B, C, and D are this guide's own questions. Part A comes from the patterns at https://evalfieldguide.com/patterns/ (for example, /patterns/data-contamination). Security and contract practice are not covered by the research behind the patterns, so those parts name no pattern and make no claim about what vendors usually do. Have your security, privacy, and legal teams review them; they are not legal or compliance advice.
+Parts B, C, and D are this guide's own questions. Part A comes from the patterns at https://aievalfieldguide.com/patterns/ (for example, /patterns/data-contamination). Security and contract practice are not covered by the research behind the patterns, so those parts name no pattern and make no claim about what vendors usually do. Have your security, privacy, and legal teams review them; they are not legal or compliance advice.
 
 **System and version under review:**
 **Reviewer:**
@@ -125,4 +125,4 @@ Copy this into your review file.
 - Which answers were "we do not know"? An honest "we have not tested that" is more useful than a confident reply with nothing behind it.
 - What can we check ourselves in a small trial before signing?
 
-Template from the AI Evaluation Field Guide, https://evalfieldguide.com, CC BY 4.0.
+Template from the AI Evaluation Field Guide, https://aievalfieldguide.com, CC BY 4.0.

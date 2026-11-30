@@ -1,8 +1,8 @@
 <!--
 Results reporting template
-From the AI Evaluation Field Guide: https://evalfieldguide.com/templates
+From the AI Evaluation Field Guide: https://aievalfieldguide.com/templates
 Licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
-You may copy, adapt, and share this with attribution to "AI Evaluation Field Guide, evalfieldguide.com".
+You may copy, adapt, and share this with attribution to "AI Evaluation Field Guide, aievalfieldguide.com".
 -->
 
 # Evaluation results
@@ -92,4 +92,4 @@ List anything that differs from the eval plan, with the reason. If there are non
 
 Where the prompts, data version, scoring code, and raw outputs are stored:
 
-Template from the AI Evaluation Field Guide, https://evalfieldguide.com, CC BY 4.0.
+Template from the AI Evaluation Field Guide, https://aievalfieldguide.com, CC BY 4.0.

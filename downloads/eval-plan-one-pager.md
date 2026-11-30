@@ -1,8 +1,8 @@
 <!--
 Eval plan one-pager
-From the AI Evaluation Field Guide: https://evalfieldguide.com/templates
+From the AI Evaluation Field Guide: https://aievalfieldguide.com/templates
 Licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
-You may copy, adapt, and share this with attribution to "AI Evaluation Field Guide, evalfieldguide.com".
+You may copy, adapt, and share this with attribution to "AI Evaluation Field Guide, aievalfieldguide.com".
 -->
 
 # Eval plan (one page)
@@ -68,7 +68,7 @@ Out of scope (what a high score would not tell us):
 ## 8. Slices and sample size
 
 - Groups or input types that matter (defined before looking at the overall score):
-- Items per slice, and the interval width we can afford. These intervals cover which items were drawn, not run-to-run variation (see https://evalfieldguide.com/sample-size):
+- Items per slice, and the interval width we can afford. These intervals cover which items were drawn, not run-to-run variation (see https://aievalfieldguide.com/sample-size):
 - Smallest difference between systems that would matter to the decision:
 - Expected disagreement rate between systems (from a pilot; a pilot of 50 to 100 items gives only a rough rate, so also note the items needed at the high end of its range), and the number of items that implies:
 
@@ -92,4 +92,4 @@ Out of scope (what a high score would not tell us):
 
 Owner: ____________________   Date: ____________
 
-Template from the AI Evaluation Field Guide, https://evalfieldguide.com, CC BY 4.0.
+Template from the AI Evaluation Field Guide, https://aievalfieldguide.com, CC BY 4.0.
