@@ -1901,6 +1901,18 @@ def build_test_runner():
         'You do the running, this page keeps score, and you get a one-page card of what you found.</p>'
         '<p class="calc__hint">Everything stays in your browser. Don\u2019t paste anything into the AI tool that you aren\u2019t allowed to share with it.</p>'
     )
+    quick = (
+        '<section class="callout" aria-labelledby="quick-start"><h2 id="quick-start">Quick start for any team</h2>'
+        '<p>Use it before you buy, launch or change an AI tool. No account or code.</p>'
+        '<ol>'
+        '<li><strong>Pick one job</strong> the tool has to do, and the decision the result will settle.</li>'
+        '<li><strong>Agree what passes</strong> before anyone sees an answer, including the score that would change your decision.</li>'
+        '<li><strong>Write at least 10 real requests</strong>, awkward ones included. A <a href="#tr-start">starter set</a> gets you going.</li>'
+        '<li><strong>Do a first pass with 1 repeat</strong> to catch unclear tasks. Then raise the repeats and build again, which erases the first answers.</li>'
+        '<li><strong>Save the card</strong> and bring it to the decision.</li>'
+        '</ol>'
+        '<p>To share the work, build the test and <a href="#tr-save">save it to a file</a> before grading. A teammate can load it and run the same tasks.</p></section>'
+    )
     setup = (
         '<section><h2 id="setup">1. Write your tasks</h2>'
         '<p>Use real requests from your own work, including the awkward ones. One per line, as <code>task | what a correct answer looks like | group</code>. The last two parts are optional.</p>'
@@ -1945,7 +1957,7 @@ def build_test_runner():
         '<h3>The details</h3><div data-results></div>'
         '<div class="claim__buttons"><button class="btn btn--outline" type="button" data-report>Download summary</button>'
         '<button class="btn btn--outline" type="button" data-csv>Download every run (CSV)</button>'
-        '<button class="btn btn--outline" type="button" data-save-file>Save to a file</button>'
+        '<button class="btn btn--outline" type="button" data-save-file id="tr-save">Save to a file</button>'
         '<button class="btn btn--ghost" type="button" data-clear>Erase everything</button></div>'
         '<label class="field-label" for="tr-load">Load a saved test</label><input id="tr-load" type="file" accept="application/json,.json">'
         '<p class="calc__hint" data-save-msg role="status"></p></section>'
@@ -1967,7 +1979,7 @@ def build_test_runner():
   <header class="page__head"><p class="eyebrow">Tool</p><h1>Test it yourself</h1>%s</header>
   %s
   <p class="page__note">A first check, not a full evaluation. For a decision that matters, see <a href="how-to-build-an-ai-evaluation.html">how to build an AI evaluation</a> and <a href="sample-size.html">sample size and error bars</a>.</p>
-</main>""" % (lede, setup + run + res + how)
+</main>""" % (lede, quick + setup + run + res + how)
     write("test-runner.html", layout(
         "Test it yourself",
         "Run your own tasks through any AI tool, grade the answers, and get a score with its range, consistency and a comparison. Runs in your browser.",
