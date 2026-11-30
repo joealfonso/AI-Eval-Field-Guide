@@ -5,17 +5,71 @@
   var root = document.body.getAttribute('data-root') || '';
   var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 
+  /* ---------- motion ----------
+     CSS eases colour/border changes. Content that appears gets .is-entering for one eased entry animation:
+     elements un-hidden, <details> opened, and new results. Nothing animates on first paint, and nothing at
+     all when the reader asks for reduced motion. */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var motionArmed = false;
+  function animateIn(el) {
+    if (!motionArmed || reduceMotion.matches || !el || el.nodeType !== 1) return;
+    el.classList.remove('is-entering');
+    void el.offsetWidth; /* restart the animation if it is already running */
+    el.classList.add('is-entering');
+  }
+  /* Run `done` after el's exit animation, or straight away when there is none. */
+  function animateOut(el, cls, done) {
+    var finished = false;
+    var finish = function () { if (finished) return; finished = true; el.classList.remove(cls); done(); };
+    el.classList.add(cls);
+    if (reduceMotion.matches || getComputedStyle(el).animationName === 'none') { finish(); return; }
+    el.addEventListener('animationend', function (e) { if (e.target === el) finish(); });
+    setTimeout(finish, 400); /* safety net if animationend never fires */
+  }
+  document.addEventListener('animationend', function (e) {
+    if (e.animationName !== 'lai-enter' && e.animationName !== 'lai-drop') return;
+    var host = e.target.closest && e.target.closest('.is-entering');
+    if (host) host.classList.remove('is-entering');
+  });
+  new MutationObserver(function (records) {
+    records.forEach(function (r) {
+      if (r.type === 'attributes' && r.oldValue !== null && !r.target.hidden) animateIn(r.target);
+    });
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
+  document.addEventListener('toggle', function (e) {
+    if (e.target.tagName === 'DETAILS' && e.target.open) animateIn(e.target);
+  }, true);
+  /* Result areas that are rebuilt on input: animate new content, but not while someone is typing. */
+  var lastRender = new WeakMap();
+  var resultsObserver = new MutationObserver(function (records) {
+    var now = Date.now();
+    records.forEach(function (r) {
+      if (r.type !== 'childList' || !r.addedNodes.length) return;
+      var quick = now - (lastRender.get(r.target) || 0) < 600;
+      lastRender.set(r.target, now);
+      if (quick) return;
+      Array.prototype.forEach.call(r.addedNodes, animateIn);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-results], [data-brief-out]'), function (el) {
+    resultsObserver.observe(el, { childList: true });
+  });
+  var armMotion = function () { setTimeout(function () { motionArmed = true; }, 0); };
+  if (document.readyState === 'complete') armMotion(); else window.addEventListener('load', armMotion);
+
   /* ---------- mobile menu ---------- */
   var menuBtn = document.querySelector('[data-menu-toggle]');
   var nav = document.getElementById('site-nav');
   if (menuBtn && nav) {
     var setMenu = function (open) {
-      nav.classList.toggle('is-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
+      if (open) { nav.classList.remove('is-closing'); nav.classList.add('is-open'); return; }
+      if (!nav.classList.contains('is-open')) return;
+      animateOut(nav, 'is-closing', function () { if (menuBtn.getAttribute('aria-expanded') === 'false') nav.classList.remove('is-open'); });
     };
-    menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('is-open')); });
+    menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); }
+      if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
     });
     window.matchMedia('(min-width: 1181px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
   }
@@ -244,7 +298,8 @@
 
   function closeSearch() {
     if (!dlg) return;
-    dlg.remove();
+    var closing = dlg;
+    animateOut(closing, 'is-closing', function () { closing.remove(); });
     dlg = null;
     state.query = '';
     state.type = 'all';

@@ -65,7 +65,6 @@ textarea { font: inherit; }
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   border: 1px solid var(--ink); background: var(--surface); color: var(--ink);
   font: 500 var(--fs-xs)/1.2 var(--font-body); padding: 9px 14px; text-decoration: none; white-space: nowrap;
-  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .btn:hover { background: var(--surface-hi); }
 .btn--sm { padding: 6px 10px; font-size: var(--fs-mono); }
@@ -81,7 +80,6 @@ textarea { font: inherit; }
 .seg { display: inline-flex; flex-wrap: nowrap; }
 .seg button {
   background: transparent; border: 0; padding: 8px 12px; font: 500 var(--fs-xs)/1.2 var(--font-body); white-space: nowrap;
-  transition: background-color var(--dur) var(--ease);
 }
 .seg--ink { border: 1px solid var(--ink); }
 .seg--ink button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -115,7 +113,6 @@ textarea { font: inherit; }
 .search-btn, .menu-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 var(--space-3);
   background: var(--surface); border: var(--border); font: 500 var(--fs-xs)/1 var(--font-body); color: var(--ink);
-  transition: border-color var(--dur) var(--ease);
 }
 .search-btn:hover, .menu-btn:hover { border-color: var(--ink); }
 .menu-btn { display: none; }
@@ -170,7 +167,6 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: var(--border); background: var(--surface);
   font: 500 var(--fs-mono)/1 var(--font-mono); color: var(--ink); text-decoration: none;
-  transition: border-color var(--dur) var(--ease);
 }
 .chip:hover { border-color: var(--ink); }
 .chip__sq { width: 7px; height: 7px; background: var(--cat-fg); }
@@ -184,7 +180,6 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .law-card {
   display: flex; flex-direction: column; gap: var(--space-3); min-height: 200px; height: 100%; padding: 22px 22px 18px;
   background: var(--surface); border: var(--border); color: var(--ink); text-decoration: none;
-  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .law-card:hover { border-color: var(--ink); background: var(--surface-hi); }
 .law-card__row { display: flex; align-items: center; gap: var(--space-2); }
@@ -383,7 +378,7 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .rev__links { margin-top: var(--space-3); font-size: var(--fs-small); }
 
 .pn-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-top: var(--space-9); }
-.pn { display: block; border: 1px solid var(--ink); background: var(--surface); padding: 16px 18px; color: var(--ink); text-decoration: none; transition: background-color var(--dur) var(--ease); }
+.pn { display: block; border: 1px solid var(--ink); background: var(--surface); padding: 16px 18px; color: var(--ink); text-decoration: none; }
 .pn:hover { background: var(--surface-hi); }
 .pn--next { text-align: right; }
 .pn__k { display: block; font: 500 var(--fs-mono)/1.4 var(--font-mono); color: var(--accent); }
@@ -501,7 +496,7 @@ kbd { font: 400 var(--fs-mono-xs)/1 var(--font-mono); border: var(--border); pad
 .claim__text { display: block; width: 100%; margin-top: var(--space-2); background: var(--surface); border: 1px solid var(--ink); padding: 12px 14px; font: 400 18px/1.4 var(--font-display); color: var(--ink); resize: vertical; min-height: 130px; }
 .claim__text::placeholder { color: var(--muted); }
 .chip-toggles { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-.chip-toggle { background: var(--surface); border: var(--border); padding: 7px 12px; font: 500 var(--fs-xs)/1.2 var(--font-body); transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.chip-toggle { background: var(--surface); border: var(--border); padding: 7px 12px; font: 500 var(--fs-xs)/1.2 var(--font-body); }
 .chip-toggle:hover { border-color: var(--ink); }
 .chip-toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .chip-toggle[aria-pressed="true"]::after { content: " \2713"; }
@@ -624,7 +619,6 @@ mark { background: var(--cat-5-bg); color: var(--cat-5-fg); padding: 0 1px; }
 .pick {
   display: inline-flex; align-items: center; gap: 6px; background: var(--surface-hi); border: 1px solid var(--rule); color: var(--ink);
   padding: 5px 9px; font: 500 var(--fs-mono)/1 var(--font-mono); white-space: nowrap;
-  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .pick:hover { border-color: var(--ink); }
 .pick[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -821,8 +815,56 @@ body.has-tray { padding-bottom: 64px; }
 @media print {
   .tray, .pick, .link-btn, .brief__actions, .brief__picker { display: none !important; }
 }
+/* ------------------------------------------------------------ 10 Motion
+   Every state change eases rather than snaps. Colour and border swaps use transitions; content that appears
+   (shown panels, opened details, new results, menus, the search dialog) uses a short entry animation that
+   site.js triggers with .is-entering, so nothing animates on first paint. */
+:where(a, button, summary, input, select, textarea, label, [role="tab"], [role="option"],
+       .search-row, .law-card, .chip, .chip-toggle, .pick, .pn, .qrow__box, .search-dialog__input, .toc a, .permalink) {
+  transition-property: color, background-color, border-color, box-shadow, outline-color, text-decoration-color, opacity, transform;
+  transition-duration: var(--dur);
+  transition-timing-function: var(--ease);
+}
+:where(button, .btn, .chip-toggle):active:not([disabled]):not(.pick) { transform: translateY(1px); transition-duration: var(--dur-fast); }
+.toc a { transition-property: color, border-color, background-color; }
+
+@keyframes lai-enter   { from { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes lai-drop    { from { opacity: 0; transform: translateY(calc(var(--rise) * -1)); } }
+@keyframes lai-fade    { from { opacity: 0; } }
+@keyframes lai-fade-out { to { opacity: 0; } }
+@keyframes lai-pop     { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@keyframes lai-pop-out { to { opacity: 0; transform: translateY(-4px) scale(.99); } }
+@keyframes lai-tick    { from { opacity: 0; transform: scale(.4); } }
+
+.is-entering { animation: lai-enter var(--dur-slow) var(--ease-out) both; }
+details.is-entering { animation: none; }
+details.is-entering > :not(summary) { animation: lai-enter var(--dur-slow) var(--ease-out) both; }
+.nav-group.is-entering > .nav-group__menu { animation-name: lai-drop; }
+
+/* Tools dropdown chevron turns as it opens. */
+.nav-group summary::after { transition: transform var(--dur) var(--ease-in-out); }
+.nav-group[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+
+/* Pressed checkmarks pop in. */
+.chip-toggle[aria-pressed="true"]::after, .tr-card .btn[aria-pressed="true"]::after {
+  display: inline-block; margin-left: .25em; content: "\2713"; animation: lai-tick var(--dur) var(--ease-out);
+}
+
+/* Search dialog: overlay fades, panel drops in; both reverse on close. */
+.search-overlay { animation: lai-fade var(--dur) var(--ease-out); }
+.search-overlay .search-dialog { animation: lai-pop var(--dur-slow) var(--ease-out); }
+.search-overlay.is-closing { animation: lai-fade-out var(--dur-fast) var(--ease-in) forwards; pointer-events: none; }
+.search-overlay.is-closing .search-dialog { animation: lai-pop-out var(--dur-fast) var(--ease-in) forwards; }
+
+/* Mobile menu drops open and lifts away on close. */
+@media (max-width: 1180px) {
+  .js .site-nav.is-open { animation: lai-drop var(--dur-slow) var(--ease-out); }
+  .js .site-nav.is-open.is-closing { animation: lai-fade-out var(--dur-fast) var(--ease-in) forwards; }
+}
+.skip-link { transition: top var(--dur) var(--ease-out); }
+
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
 /* Use it now */
