@@ -9,9 +9,8 @@ It is written for people who build, buy, or design with AI, and for anyone who w
 ## What is on the site
 
 - **26 patterns**, each with a plain-terms summary, the evidence, questions to ask, where the pattern does not apply, and sources.
-- **Tools:** a test runner (run your own tasks through any AI tool, grade the answers, and get a score with its range), a claim checker (a keyword matcher, not an assessment), a "find your patterns" situation finder, a printable checklist builder (questions grouped by before you buy, before you launch, and after launch, scaled by low, medium, or high stakes), a quick brief, a design rubric, and a readiness review.
-- **Use it now:** friendly questions to ask when someone shares an AI result at work.
-- **Guide pages:** overview, playbook, being pragmatic, glossary, bibliography, and [methodology](https://aievalfieldguide.com/methodology).
+- **Tools** (one page, grouped by job): questions to ask, check a claim (a keyword matcher, not an assessment), find your patterns, test an AI tool (run your own tasks, grade the answers, get a score with its range), sample size and error bars, a design rubric, a readiness review, and templates. Patterns you collect turn into a quick brief or a printable checklist.
+- **Guide pages:** walkthrough, overview, playbook, being pragmatic, case studies, glossary, bibliography, and [methodology](https://aievalfieldguide.com/methodology).
 
 ## Status
 

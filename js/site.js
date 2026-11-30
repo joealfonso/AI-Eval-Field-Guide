@@ -149,7 +149,7 @@
     var summary = e.target.closest && e.target.closest('summary');
     var d = summary && summary.parentElement;
     if (!d || d.tagName !== 'DETAILS' || d.querySelector(':scope > summary') !== summary) return;
-    if (d.classList.contains('nav-group') || e.target.closest('a')) return; /* the dropdown floats; it has its own motion */
+    if (e.target.closest('a')) return;
     e.preventDefault();
     var running = sliding.get(d);
     var isOpen = running ? running.opening : d.open;
@@ -199,7 +199,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
     });
-    window.matchMedia('(min-width: 1181px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
+    window.matchMedia('(min-width: 821px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
   }
 
   /* ---------- <details> that are always open on wide screens ---------- */
@@ -221,21 +221,8 @@
     apply();
     mq.addEventListener('change', apply);
   }
-  /* Tools is a <details> dropdown on wide screens (native, works without JS) and an always-open list in the mobile menu. */
-  syncDetails('.nav-group', '(max-width: 1180px)', false);
   syncDetails('.toc', '(min-width: 1100px)', false);
   syncDetails('.aside-block', '(min-width: 700px)', true);
-
-  var group = document.querySelector('.nav-group');
-  if (group) {
-    var wide = window.matchMedia('(min-width: 1181px)');
-    var closeGroup = function () { if (wide.matches) group.open = false; };
-    document.addEventListener('click', function (e) { if (!group.contains(e.target)) closeGroup(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && wide.matches && group.open) { group.open = false; group.querySelector('summary').focus(); }
-    });
-    group.addEventListener('focusout', function (e) { if (e.relatedTarget && !group.contains(e.relatedTarget)) closeGroup(); });
-  }
 
   /* ---------- search ---------- */
   var KIND_ORDER = { Pattern: 0, Section: 1, Page: 2, Rubric: 3, Review: 4, Changelog: 5 };

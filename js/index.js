@@ -1,4 +1,4 @@
-/* Home page: Grid / By category layout of the one pattern list, role filter, since-last-visit markers. */
+/* Home page: role filter on the pattern list, since-last-visit markers. */
 (function () {
   'use strict';
 
@@ -7,14 +7,11 @@
 
   var params = new URLSearchParams(window.location.search);
   var state = {
-    view: params.get('view') === 'category' ? 'category' : 'grid',
     role: ['building', 'buying', 'designing'].indexOf(params.get('role')) !== -1 ? params.get('role') : 'all'
   };
 
   var list = main.querySelector('#patterns');
-  var viewBtns = main.querySelectorAll('[data-view-btn]');
   var roleBtns = main.querySelectorAll('[data-role-btn]');
-  var jump = main.querySelector('[data-jump]');
   var status = main.querySelector('[data-status]');
   var items = list.querySelectorAll('[data-roles]');
 
@@ -27,17 +24,13 @@
 
   function updateUrl() {
     var p = new URLSearchParams();
-    if (state.view !== 'grid') p.set('view', state.view);
     if (state.role !== 'all') p.set('role', state.role);
     var q = p.toString();
     try { window.history.replaceState(null, '', window.location.pathname + (q ? '?' + q : '') + window.location.hash); } catch (e) { /* file:// */ }
   }
 
   function apply() {
-    Array.prototype.forEach.call(viewBtns, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view-btn') === state.view)); });
     Array.prototype.forEach.call(roleBtns, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-role-btn') === state.role)); });
-    main.setAttribute('data-view', state.view);
-    if (jump) jump.hidden = state.view !== 'grid';
 
     var visible = 0;
     Array.prototype.forEach.call(items, function (el) {
@@ -62,22 +55,8 @@
     }
   }
 
-  Array.prototype.forEach.call(viewBtns, function (b) {
-    b.addEventListener('click', function () { state.view = b.getAttribute('data-view-btn'); apply(); updateUrl(); });
-  });
   Array.prototype.forEach.call(roleBtns, function (b) {
     b.addEventListener('click', function () { state.role = b.getAttribute('data-role-btn'); apply(); updateUrl(); });
-  });
-
-  // "All patterns for building" links in Start here: filter in place when script runs, plain link otherwise.
-  Array.prototype.forEach.call(main.querySelectorAll('[data-role-link]'), function (a) {
-    a.addEventListener('click', function (e) {
-      e.preventDefault();
-      state.role = a.getAttribute('data-role-link');
-      apply();
-      updateUrl();
-      list.scrollIntoView();
-    });
   });
 
   /* ---------- since last visit ---------- */

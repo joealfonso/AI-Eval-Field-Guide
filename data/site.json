@@ -31,7 +31,7 @@
       "label": "Buying",
       "who": "You choose, buy or sign off on an AI model, vendor or feature.",
       "patterns": ["data-contamination", "the-baseline-rule", "the-lab-to-field-gap"],
-      "tool": {"label": "Claim checker", "href": "claim-checker.html", "why": "Paste a claim and see which patterns apply to it."},
+      "tool": {"label": "Check a claim", "href": "claim-checker.html", "why": "Paste a claim and see which patterns apply to it."},
       "list": {"label": "Questions to ask an AI vendor", "href": "questions-to-ask-ai-vendor.html"}
     },
     {
@@ -39,7 +39,7 @@
       "label": "Designing",
       "who": "You design the experience around an AI feature.",
       "patterns": ["the-functionality-fallacy", "the-averaging-trap", "the-team-is-the-system"],
-      "tool": {"label": "Design Rubric", "href": "design-rubric.html", "why": "Run a feature through 18 checks across six areas."},
+      "tool": {"label": "Design rubric", "href": "design-rubric.html", "why": "Run a feature through 18 checks across six areas."},
       "list": {"label": "AI launch review questions", "href": "ai-launch-review-questions.html"}
     }
   ]
