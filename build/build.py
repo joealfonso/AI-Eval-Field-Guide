@@ -67,6 +67,7 @@ TOOLS = [
         ("situation-finder.html", "Find your patterns", "Describe what you are testing or buying and see which patterns to check first."),
     ]),
     ("Test it yourself", [
+        ("eval-plan.html", "Plan an evaluation", "Write down the decision, data, metrics, baselines and stopping rules before you run anything, then copy or print the plan."),
         ("test-runner.html", "Test an AI tool", "Run your own tasks through any AI tool, grade the answers, and get a score with its range."),
         ("sample-size.html", "Sample size and error bars", "How many test cases you need, and how wide the error bars are on the ones you have."),
     ]),
@@ -351,6 +352,7 @@ TITLE_TAGS = {
     "Design rubric": "AI design evaluation rubric: 18 checks",
     "Readiness review": "AI readiness review: a 27-criterion launch checklist",
     "Templates": "Templates for AI evaluation",
+    "Plan an evaluation": "AI evaluation plan builder: write the plan before you run it",
     "Checklist builder": "Printable AI evaluation checklist builder",
 }
 
@@ -1663,7 +1665,7 @@ def page_search_entries():
     pages += [(f, t, d) for f, t, d in GUIDE_CHAPTERS + GUIDE_REFERENCE]
     pages += [(pg["file"], pg["title"], pg["for"]) for pg in INTENT_PAGES]
     pages += [("tools.html", "Tools", "Every tool on the site, grouped by the job it helps with.")]
-    pages += [(f, t, d) for _, items in TOOLS for f, t, d in items if f in ("use-it-now.html", "test-runner.html", "claim-checker.html", "situation-finder.html")]
+    pages += [(f, t, d) for _, items in TOOLS for f, t, d in items if f in ("use-it-now.html", "eval-plan.html", "test-runner.html", "claim-checker.html", "situation-finder.html")]
     pages += [
         ("brief.html", "Quick brief", "Pick patterns and get a short overview."),
         ("checklist.html", "Checklist builder", "Build a printable checklist of questions."),
@@ -2168,9 +2170,10 @@ def build_templates():
         rendered = re.sub(r'<h([23]) id="([^"]+)">(.*?)</h\1>', lambda m: '<h%d id="%s-%s">%s</h%d>' % (int(m.group(1)) + 1, t["id"], m.group(2), m.group(3), int(m.group(1)) + 1), rendered)
         secs.append(
             '<section class="tpl" id="%s" aria-labelledby="%s-h"><h2 id="%s-h">%s</h2><p>%s</p>'
-            '<p class="tpl__actions"><a class="btn btn--ink btn--sm" href="downloads/%s" download>Download (Markdown)</a></p>'
+            '<p class="tpl__actions"><a class="btn btn--ink btn--sm" href="downloads/%s" download>Download (Markdown)</a>%s</p>'
             '<details class="tpl__view" open><summary>View on this page</summary><div class="tpl__body">%s</div></details></section>'
-            % (t["id"], t["id"], t["id"], esc(typo(t["title"])), esc(typo(t["blurb"])), t["file"], rendered)
+            % (t["id"], t["id"], t["id"], esc(typo(t["title"])), esc(typo(t["blurb"])), t["file"],
+               ' <a class="btn btn--outline btn--sm" href="eval-plan.html">Fill it in as a form</a>' if t["id"] == "eval-plan" else "", rendered)
         )
     lede = '<p class="page__lede">Three plain-text templates you can copy into a document, a ticket, or a repository. Each is on this page and also downloadable as a Markdown file.</p>'
     intro = lede + '<p>They are licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>: copy, adapt, and share them with credit to the AI Evaluation Field Guide. They are starting points, not a standard, and filling one in does not by itself show that an evaluation is sound. Delete what does not fit and add what does.</p>'
@@ -2180,6 +2183,127 @@ def build_templates():
         "Downloadable templates: an AI vendor questionnaire with good answers and red flags, an eval plan one-pager, and a results-reporting template.",
         "templates", intro, "".join(secs),
         "Questions in the vendor questionnaire come from the pattern pages. Worked examples in the templates use invented numbers for layout only. See also the sample-size page and case studies.",
+    )
+
+
+# The eval plan builder: the eval plan one-pager (downloads/eval-plan-one-pager.md) as a form. Same sections, same
+# guidance, in the same order. Each section names the patterns it guards against. Fields: (name, label, kind, hint).
+PLAN = [
+    ("About this plan", [], [
+        ("system", "System and version", "text", ""),
+        ("owner", "Owner (a named person)", "text", ""),
+        ("date", "Date written", "date", ""),
+        ("version", "Plan version", "text", ""),
+    ]),
+    ("The decision", ["the-baseline-rule"], [
+        ("decision", "What will be decided with this evaluation, by whom, and by when?", "area", "Example: whether to roll the support assistant out to all agents by 30 June."),
+        ("change", "What result would change the decision?", "area", "Example: we roll out if it resolves at least as many tickets as the current process without more escalations."),
+    ]),
+    ("What we are measuring", ["the-construct-gap", "goodharts-law"], [
+        ("can", "This score is evidence that the system can…", "text", ""),
+        ("under", "…under these conditions", "text", ""),
+        ("outscope", "Out of scope: what a high score would not tell us", "area", ""),
+    ]),
+    ("Data", ["data-contamination", "distribution-shift"], [
+        ("dev", "Dev set, for iteration: source, size, how collected, date range", "area", ""),
+        ("locked", "Locked test set, for deciding: source, size, how collected, date range", "area", ""),
+        ("resemble", "Does the locked test set resemble the users, languages, sites and time period where the system will run?", "area", ""),
+        ("contam", "Has any of it been posted online or used in training or prompt tuning? How do we know?", "area", ""),
+        ("looks", "Who may look at the locked test results, and how is each look logged?", "area", ""),
+    ]),
+    ("Metrics", ["the-metric-mirage", "the-cost-frontier"], [
+        ("primary", "Primary metric, and why this one", "area", "Write it down before you see any results."),
+        ("second", "A second, continuous metric", "text", ""),
+        ("cost", "Cost per task and latency", "text", ""),
+    ]),
+    ("Baselines", ["the-baseline-rule"], [
+        ("simplest", "The simplest thing that could work", "text", ""),
+        ("today", "Today’s process (the non-AI workflow, if there is one)", "text", ""),
+        ("tuning", "Tuning effort given to each baseline (the same as the new system?)", "text", ""),
+    ]),
+    ("Prompt variants and repeats", ["prompt-sensitivity", "once-is-not-reliable"], [
+        ("variants", "Number of prompt variants", "number", "This guide suggests starting with three to five. That is a rule of thumb, not a standard."),
+        ("runs", "Runs per item", "number", "More than one. This guide suggests at least three for outputs that vary from run to run."),
+        ("variantlist", "Prompt variants, listed or linked", "area", ""),
+        ("fixed", "Settings held fixed (model version or date, temperature, system prompt)", "area", ""),
+    ]),
+    ("Grader validation", ["judge-bias", "the-gold-standard-myth"], [
+        ("grader", "Who or what scores outputs: people, rules, or an AI model?", "text", ""),
+        ("family", "If an AI model: which one, and is it from the same family as the system under test?", "text", ""),
+        ("human", "Human check: how many labels, who labels, how agreement is measured, and the threshold for trusting the grader", "area", "A few dozen labels is a first screen. Use more when the differences you care about are small."),
+        ("controls", "Order and length controls", "text", ""),
+    ]),
+    ("Slices and sample size", ["the-averaging-trap", "no-error-bars-no-result"], [
+        ("slices", "Groups or input types that matter, defined before looking at the overall score", "area", ""),
+        ("items", "Items in the locked test set", "number", ""),
+        ("expected", "Expected pass rate (%)", "number", "A guess is fine. It sets how wide the error bars will be."),
+        ("smallest", "Smallest difference between systems that would matter to the decision", "text", ""),
+    ]),
+    ("Stopping rules", ["adaptive-overfitting"], [
+        ("stop", "Stop when", "area", "For example: the planned items and runs are complete, or a hard failure class appears."),
+        ("zero", "What happens if the interval for the difference includes zero?", "area", "No difference has been shown. That is not proof the systems are equal."),
+    ]),
+    ("Reproducibility", ["the-reproducibility-rule"], [
+        ("stored", "Where the prompts, data version, scoring code and raw outputs are stored", "area", ""),
+        ("canary", "Canary set to rerun when the vendor updates the model", "text", ""),
+    ]),
+    ("After launch", ["the-lab-to-field-gap", "criteria-drift"], [
+        ("monitor", "What will we monitor, how often, and who looks?", "area", ""),
+        ("trigger", "What triggers a re-evaluation?", "area", ""),
+    ]),
+]
+PLAN_COMMIT = "We will not add items, change metrics, or change prompts after seeing locked-test results without recording it as a new plan version."
+
+
+def build_eval_plan():
+    secs = ""
+    for n, (heading, slugs, fields) in enumerate(PLAN):
+        rows = ""
+        for name, label, kind, hint in fields:
+            fid = "plan-" + name
+            hint_html = '<p class="calc__hint" id="%s-hint">%s</p>' % (fid, esc(typo(hint))) if hint else ""
+            desc = ' aria-describedby="%s-hint"' % fid if hint else ""
+            if kind == "area":
+                ctl = '<textarea id="%s" name="%s" rows="2"%s></textarea>' % (fid, name, desc)
+            elif kind == "number":
+                ctl = '<input id="%s" name="%s" type="number" inputmode="numeric" min="%s"%s%s>' % (fid, name, "0" if name == "expected" else "1", ' max="100"' if name == "expected" else "", desc)
+            else:
+                ctl = '<input id="%s" name="%s" type="%s"%s>' % (fid, name, kind, desc)
+            short = kind in ("number", "date") or heading == "About this plan"
+            rows += '<div class="plan__field%s"><label for="%s">%s</label>%s%s</div>' % (" plan__field--short" if short else "", fid, esc(typo(label)), ctl, hint_html)
+        extra = ""
+        if heading == "Prompt variants and repeats":
+            extra = '<p class="plan__calc" data-plan-calc="calls" aria-live="polite" hidden></p>'
+        elif heading == "Slices and sample size":
+            extra = '<p class="plan__calc" data-plan-calc="interval" aria-live="polite" hidden></p>'
+        elif heading == "Stopping rules":
+            extra = '<p class="plan__fixed"><strong>Included in every plan:</strong> %s</p>' % esc(typo(PLAN_COMMIT))
+        links = [law_link(sl) for sl in slugs]
+        see = ('<p class="plan__see">Guards against %s.</p>' % (" and ".join(links) if len(links) == 2 else join_and(links))) if slugs else ""
+        num = '<span class="plan__n">%d</span>' % n if n else ""
+        secs += '<fieldset class="plan__sec" data-heading="%s" data-n="%s"><legend>%s%s</legend>%s<div class="plan__fields">%s</div>%s</fieldset>' % (
+            esc(heading), n or "", num, esc(heading), see, rows, extra)
+    lede = '<p class="page__lede">Write the plan down before you run the evaluation: choices made after seeing results can be bent to fit them. Fill in what you can, then copy, download or print it. Blank questions stay in the plan, so you can see what is still undecided. Your answers are kept in this browser only, so you can come back to them.</p>'
+    body = """<form class="plan" data-plan autocomplete="off" novalidate data-commit="%s">%s</form>
+<section class="plan__out" aria-labelledby="plan-out-h">
+  <h2 id="plan-out-h">Your plan</h2>
+  <p class="plan__status" data-plan-status aria-live="polite" data-js-only hidden></p>
+  <div class="plan__actions" data-js-only hidden>
+    <button type="button" class="btn btn--accent btn--sm" data-plan-copy>Copy as Markdown</button>
+    <button type="button" class="btn btn--outline btn--sm" data-plan-download>Download (.md)</button>
+    <button type="button" class="btn btn--outline btn--sm" data-plan-print>Print</button>
+    <button type="button" class="btn btn--ghost btn--sm" data-plan-clear>Clear the form</button>
+  </div>
+  <noscript><p>The buttons need JavaScript. The same plan is on the <a href="templates.html#eval-plan">templates page</a> as a Markdown file you can fill in.</p></noscript>
+</section>
+<div class="plan__print" data-plan-print-out></div>""" % (esc(typo(PLAN_COMMIT)), secs)
+    practitioner_page(
+        "eval-plan.html",
+        "Plan an evaluation",
+        "Fill in an AI evaluation plan before you run it: the decision, data, metrics, baselines, repeats, grader checks, sample size and stopping rules. Copy, download or print it. Runs in your browser.",
+        "eval-plan", lede, body,
+        'This is the <a href="templates.html#eval-plan">eval plan one-pager</a> as a form. Filling it in does not by itself show that an evaluation is sound. The interval uses the Wilson method from the <a href="sample-size.html">sample size</a> page.',
+        scripts=("sample-size.js", "eval-plan.js"),
     )
 
 
@@ -2370,6 +2494,7 @@ def main():
     build_cases()
     build_walkthrough()
     build_templates()
+    build_eval_plan()
     build_intent_pages()
     build_privacy()
     build_seo()

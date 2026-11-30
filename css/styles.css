@@ -931,6 +931,46 @@ details.is-collapsing > :not(summary) { opacity: 0; transform: translateY(calc(v
   .page--prose p.walk__told { font-size: 16px; }
 }
 
+/* ------------------------------------------------------------ Plan an evaluation */
+.plan { margin-top: var(--space-6); display: grid; gap: var(--space-6); }
+.plan__sec { border: 0; border-top: 2px solid var(--ink); margin: 0; padding: var(--space-4) 0 0; min-width: 0; }
+.plan__sec legend { float: left; width: 100%; padding: 0; display: flex; align-items: baseline; gap: var(--space-3); font: 500 24px/1.2 var(--font-display); }
+.plan__sec legend + * { clear: left; }
+.plan__n { font: 400 28px/1 var(--font-display); color: var(--accent); min-width: 1.2em; }
+.page--prose p.plan__see { margin-top: var(--space-2); font-size: var(--fs-small); color: var(--ink-soft); }
+.plan__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); margin-top: var(--space-4); }
+.plan__field { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+.plan__field--short { grid-column: auto; }
+.plan__field label { font: 500 var(--fs-xs)/1.4 var(--font-body); color: var(--ink); }
+.plan__field input, .plan__field textarea {
+  font: inherit; font-size: var(--fs-small); padding: 8px 10px; border: 1px solid var(--rule); background: var(--surface-hi); color: var(--ink); width: 100%; min-height: 40px;
+}
+.plan__field textarea { resize: vertical; line-height: 1.5; }
+.plan__field input:focus, .plan__field textarea:focus { border-color: var(--ink); }
+.page--prose .plan__field p.calc__hint { margin-top: 0; font-size: var(--fs-small); line-height: 1.45; }
+.page--prose p.plan__calc, .page--prose p.plan__fixed { margin-top: var(--space-4); padding: 10px 14px; background: var(--surface); border-left: 2px solid var(--accent); font-size: var(--fs-small); }
+.plan__out { margin-top: var(--space-8); padding: var(--space-3) var(--space-4); border: 1px solid var(--ink); background: var(--surface); position: sticky; bottom: 0; z-index: 5; }
+.page--prose .plan__out h2 { margin-top: 0; font-size: 18px; }
+.page--prose p.plan__status { margin-top: var(--space-1); font-size: var(--fs-small); }
+.plan__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.plan__print { display: none; }
+@media (max-width: 699px) {
+  .plan__fields { grid-template-columns: minmax(0, 1fr); }
+  .plan__out { position: static; }
+}
+@media print {
+  .page:has(> .plan__print) > :not(.plan__print) { display: none !important; }
+  .page > .plan__print { display: block; font-family: var(--font-body); color: #000; }
+  .plan__print h1 { font: 500 20pt/1.1 var(--font-display); border-bottom: 1.5pt solid #000; padding-bottom: 6pt; }
+  .plan__print h2 { font: 500 12pt/1.2 var(--font-display); margin-top: 14pt; border-bottom: 1pt solid #000; padding-bottom: 2pt; break-after: avoid; }
+  .plan__pq { margin-top: 6pt; break-inside: avoid; }
+  .plan__pl { font: 600 8.5pt/1.3 var(--font-body); }
+  .plan__pv { font-size: 10pt; line-height: 1.4; white-space: pre-wrap; margin-top: 1pt; }
+  .plan__pv--blank { border-bottom: 1px dotted #999; height: 14pt; }
+  .plan__px { font-size: 9pt; font-style: italic; margin-top: 6pt; }
+  .plan__pfoot { margin-top: 16pt; font: 400 7pt/1.4 var(--font-mono); color: #555; }
+}
+
 /* ------------------------------------------------------------ Test runner */
 .tr-tasks { font: 400 var(--fs-mono)/1.6 var(--font-mono); }
 .calc__field input[type="text"]::placeholder { color: var(--muted); }
