@@ -1,7 +1,8 @@
 {
-  // Static site, no Worker script. The same file is read by every Worker connected to this repository;
-  // Workers Builds applies each one's own name. What gets published is listed in .assetsignore.
-  "name": "laws-of-ai-evaluation",
+  // Static site, no Worker script. What gets published is listed in .assetsignore.
+  // Two Workers deploy this repository. The name is the one that builds previews; the other
+  // (laws-of-ai-evaluation) only deploys main, where Workers Builds substitutes its own name.
+  "name": "ai-eval-field-guide",
   "compatibility_date": "2026-10-19",
   "observability": { "enabled": true },
   "assets": { "directory": "." }
