@@ -1902,7 +1902,7 @@ def build_test_runner():
         '<p class="calc__hint">Everything stays in your browser. Don\u2019t paste anything into the AI tool that you aren\u2019t allowed to share with it.</p>'
     )
     quick = (
-        '<section class="callout" aria-labelledby="quick-start"><details class="quick" open><summary><h2 id="quick-start">Quick start for any team</h2></summary>'
+        '<section class="callout" aria-labelledby="quick-start"><details class="quick"><summary><h2 id="quick-start">Quick start for any team</h2></summary>'
         '<p>Use it before you buy, launch or change an AI tool. No account or code.</p>'
         '<ol>'
         '<li><strong>Pick one job</strong> the tool has to do, and the decision the result will settle.</li>'
