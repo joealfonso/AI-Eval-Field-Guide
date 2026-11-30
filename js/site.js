@@ -5,17 +5,199 @@
   var root = document.body.getAttribute('data-root') || '';
   var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 
+  /* ---------- motion ----------
+     CSS eases colour/border changes. Content that appears gets .is-entering for one eased entry animation:
+     elements un-hidden, <details> opened, and new results. Nothing animates on first paint, and nothing at
+     all when the reader asks for reduced motion. */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var motionArmed = false;
+  function animateIn(el) {
+    if (!motionArmed || reduceMotion.matches || !el || el.nodeType !== 1) return;
+    el.classList.remove('is-entering');
+    void el.offsetWidth; /* restart the animation if it is already running */
+    el.classList.add('is-entering');
+  }
+  /* Run `done` after el's exit animation, or straight away when there is none. */
+  function animateOut(el, cls, done) {
+    var finished = false;
+    var finish = function () { if (finished) return; finished = true; el.classList.remove(cls); done(); };
+    el.classList.add(cls);
+    if (reduceMotion.matches || getComputedStyle(el).animationName === 'none') { finish(); return; }
+    el.addEventListener('animationend', function (e) { if (e.target === el) finish(); });
+    setTimeout(finish, 400); /* safety net if animationend never fires */
+  }
+  document.addEventListener('animationend', function (e) {
+    if (e.animationName !== 'lai-enter' && e.animationName !== 'lai-drop') return;
+    var host = e.target.closest && e.target.closest('.is-entering');
+    if (host) host.classList.remove('is-entering');
+  });
+  new MutationObserver(function (records) {
+    records.forEach(function (r) {
+      if (r.type === 'attributes' && r.oldValue !== null && !r.target.hidden) animateIn(r.target);
+    });
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
+  document.addEventListener('toggle', function (e) {
+    if (e.target.tagName === 'DETAILS' && e.target.open && !e.target.classList.contains('is-collapsing')) animateIn(e.target);
+  }, true);
+  /* Result areas that are rebuilt on input: animate new content, but not while someone is typing. */
+  var lastRender = new WeakMap();
+  var resultsObserver = new MutationObserver(function (records) {
+    var now = Date.now();
+    records.forEach(function (r) {
+      if (r.type !== 'childList' || !r.addedNodes.length) return;
+      var quick = now - (lastRender.get(r.target) || 0) < 600;
+      lastRender.set(r.target, now);
+      if (quick) return;
+      Array.prototype.forEach.call(r.addedNodes, animateIn);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-results], [data-brief-out]'), function (el) {
+    resultsObserver.observe(el, { childList: true });
+  });
+  /* Exit: page scripts hide content with `el.hidden = true`. Intercept that setter so a visible element plays a
+     short eased exit first and only then gets the attribute. `el.hidden` reads true straight away, so scripts
+     see the state they set. If a sibling is shown in the same task (a tab or filter swap), the hide stays instant
+     so the old and new content are never both in the layout. Setting hidden = false mid-exit cancels it. */
+  var hiddenProp = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+  var leaving = new WeakMap();   /* el -> cancel() */
+  var shownParents = new Set();  /* parents with a child un-hidden in the current task */
+  var clearShown = null;
+  function noteShown(el) {
+    if (!el.parentNode) return;
+    shownParents.add(el.parentNode);
+    if (!clearShown) clearShown = setTimeout(function () { shownParents.clear(); clearShown = null; }, 0);
+  }
+  if (hiddenProp && hiddenProp.get && hiddenProp.set) {
+    Object.defineProperty(HTMLElement.prototype, 'hidden', {
+      configurable: true,
+      enumerable: hiddenProp.enumerable,
+      get: function () { return leaving.has(this) || hiddenProp.get.call(this); },
+      set: function (value) {
+        var el = this;
+        var cancel = leaving.get(el);
+        if (value === true && cancel) return;            /* already on its way out */
+        if (cancel) cancel();
+        var wasHidden = hiddenProp.get.call(el);
+        if (value !== true) {                             /* showing, or the 'until-found' string */
+          if (wasHidden && !value) noteShown(el);
+          hiddenProp.set.call(el, value);
+          return;
+        }
+        if (wasHidden || !motionArmed || reduceMotion.matches || !el.isConnected || !el.getClientRects().length) {
+          hiddenProp.set.call(el, true);
+          return;
+        }
+        var done = false, timer;
+        var finish = function (apply) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          el.removeEventListener('animationend', onEnd);
+          el.classList.remove('is-leaving');
+          leaving.delete(el);
+          if (apply) hiddenProp.set.call(el, true);
+        };
+        var onEnd = function (e) { if (e.target === el && e.animationName === 'lai-leave') finish(true); };
+        leaving.set(el, function () { finish(false); });
+        Promise.resolve().then(function () {
+          if (done) return;
+          if (shownParents.has(el.parentNode)) { finish(true); return; }
+          el.classList.remove('is-entering');
+          el.classList.add('is-leaving');
+          if (getComputedStyle(el).animationName !== 'lai-leave') { finish(true); return; }
+          el.addEventListener('animationend', onEnd);
+          timer = setTimeout(function () { finish(true); }, 400); /* safety net */
+        });
+      }
+    });
+  }
+  /* Containers: a <details> grows and shrinks to its height instead of jumping. Content fades in as it opens
+     (the toggle handler above) and out as it closes. Clicking again mid-way reverses from where it is. */
+  var cssTime = function (name, fallback) {
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return isNaN(v) ? fallback : v * 1000;
+  };
+  var cssVar = function (name, fallback) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  };
+  var sliding = new WeakMap(); /* details -> { anim, opening } */
+  function slideDetails(d, open) {
+    var summary = d.querySelector(':scope > summary');
+    var running = sliding.get(d);
+    var from = d.getBoundingClientRect().height;
+    if (running) running.anim.cancel();
+    d.classList.remove('is-collapsing');
+    var to;
+    if (open) { d.open = true; to = d.getBoundingClientRect().height; }
+    else { d.open = false; to = d.getBoundingClientRect().height; d.open = true; d.classList.add('is-collapsing'); }
+    var anim = d.animate({ height: [from + 'px', to + 'px'] }, {
+      duration: open ? cssTime('--dur-slow', 320) : cssTime('--dur', 200) * 1.2,
+      easing: open ? cssVar('--ease-out', 'ease-out') : cssVar('--ease-in-out', 'ease-in-out')
+    });
+    d.style.overflow = 'hidden';
+    sliding.set(d, { anim: anim, opening: open });
+    anim.onfinish = function () {
+      sliding.delete(d);
+      d.style.overflow = '';
+      d.classList.remove('is-collapsing');
+      if (!open) d.open = false;
+      if (summary && !open && document.activeElement === summary) summary.focus();
+    };
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || !motionArmed || reduceMotion.matches) return;
+    var summary = e.target.closest && e.target.closest('summary');
+    var d = summary && summary.parentElement;
+    if (!d || d.tagName !== 'DETAILS' || d.querySelector(':scope > summary') !== summary) return;
+    if (d.classList.contains('nav-group') || e.target.closest('a')) return; /* the dropdown floats; it has its own motion */
+    e.preventDefault();
+    var running = sliding.get(d);
+    var isOpen = running ? running.opening : d.open;
+    slideDetails(d, !isOpen);
+  });
+
+  /* Scroll reveal: sections and cards below the fold rise in as they reach the viewport. What is on screen at
+     load is left alone, so nothing above the fold flickers. Off for reduced motion and for print. */
+  if (!reduceMotion.matches && 'IntersectionObserver' in window) {
+    var revealIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        revealIo.unobserve(el);
+        el.classList.add('reveal-in');
+        el.classList.remove('reveal-pending');
+        setTimeout(function () { el.classList.remove('reveal-in'); el.style.removeProperty('--reveal-delay'); }, 900);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    var fold = window.innerHeight;
+    var revealSet = document.querySelectorAll('main > section, main > article > section, .category__head, .law-item, .case, .room__card, .chapter, .callout, .pn');
+    Array.prototype.forEach.call(revealSet, function (el, i) {
+      if (el.closest('.reveal-pending') || el.getBoundingClientRect().top < fold) return;
+      if (el.classList.contains('law-item')) {
+        var siblings = Array.prototype.indexOf.call(el.parentNode.children, el);
+        el.style.setProperty('--reveal-delay', (siblings % 3) * 70 + 'ms');
+      }
+      el.classList.add('reveal-pending');
+      revealIo.observe(el);
+    });
+  }
+
+  var armMotion = function () { setTimeout(function () { motionArmed = true; }, 0); };
+  if (document.readyState === 'complete') armMotion(); else window.addEventListener('load', armMotion);
+
   /* ---------- mobile menu ---------- */
   var menuBtn = document.querySelector('[data-menu-toggle]');
   var nav = document.getElementById('site-nav');
   if (menuBtn && nav) {
     var setMenu = function (open) {
-      nav.classList.toggle('is-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
+      if (open) { nav.classList.remove('is-closing'); nav.classList.add('is-open'); return; }
+      if (!nav.classList.contains('is-open')) return;
+      animateOut(nav, 'is-closing', function () { if (menuBtn.getAttribute('aria-expanded') === 'false') nav.classList.remove('is-open'); });
     };
-    menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('is-open')); });
+    menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); }
+      if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
     });
     window.matchMedia('(min-width: 1181px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
   }
@@ -244,7 +426,8 @@
 
   function closeSearch() {
     if (!dlg) return;
-    dlg.remove();
+    var closing = dlg;
+    animateOut(closing, 'is-closing', function () { closing.remove(); });
     dlg = null;
     state.query = '';
     state.type = 'all';
