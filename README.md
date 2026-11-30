@@ -31,6 +31,10 @@ python3 build/build.py
 
 Email signup is off by default; the home page shows an RSS box instead. To turn it on, set `newsletter.action` in `data/site.json` to your mail service's hosted-form URL (https), set `newsletter.field` to its email input name, and rebuild. The build adds that one origin to `form-action` in `_headers`.
 
+### Deploying
+
+Cloudflare Workers Builds deploys the repository as static files using `wrangler.jsonc`. Only the files listed in `.assetsignore` are published, so add any new folder of site files there.
+
 ### Claim checker tests
 
 The claim checker matches keywords in a pasted claim against the rules in the `claimChecker` section of `data/editorial.json`. The scoring lives in `js/claim-match.js`. `build/test_claim_checker.py` runs about 75 sample claims (benchmark scores, comparisons, demos, AI-graded results, satisfaction, productivity, safety, fairness, medical, agents, gibberish and empty input) through the real rules and checks which patterns must be shown and which must not appear. If node is installed it also runs the same claims through the real JavaScript and compares the answers.
