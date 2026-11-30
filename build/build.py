@@ -1902,7 +1902,7 @@ def build_test_runner():
         '<p class="calc__hint">Everything stays in your browser. Don\u2019t paste anything into the AI tool that you aren\u2019t allowed to share with it.</p>'
     )
     quick = (
-        '<section class="callout" aria-labelledby="quick-start"><h2 id="quick-start">Quick start for any team</h2>'
+        '<section class="callout" aria-labelledby="quick-start"><details class="quick" open><summary><h2 id="quick-start">Quick start for any team</h2></summary>'
         '<p>Use it before you buy, launch or change an AI tool. No account or code.</p>'
         '<ol>'
         '<li><strong>Pick one job</strong> the tool has to do, and the decision the result will settle.</li>'
@@ -1911,7 +1911,7 @@ def build_test_runner():
         '<li><strong>Do a first pass with 1 repeat</strong> to catch unclear tasks. Then raise the repeats and build again, which erases the first answers.</li>'
         '<li><strong>Save the card</strong> and bring it to the decision.</li>'
         '</ol>'
-        '<p>To share the work, build the test and <a href="#tr-save">save it to a file</a> before grading. A teammate can load it and run the same tasks.</p></section>'
+        '<p>To share the work, build the test and <a href="#tr-save">save it to a file</a> before grading. A teammate can load it and run the same tasks.</p></details></section>'
     )
     setup = (
         '<section><h2 id="setup">1. Write your tasks</h2>'
