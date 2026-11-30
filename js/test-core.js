@@ -146,7 +146,81 @@
     return { n: n, total: a.length, complete: complete, onlyA: onlyA, onlyB: onlyB, p: p, winner: winner, disagree: disagree };
   }
 
-  var api = { parseTasks: parseTasks, buildRuns: buildRuns, key: key, autoCheck: autoCheck, taskScores: taskScores, summarize: summarize, compare: compare, Z: Z };
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function range(ci) { return pct(ci.low) + ' to ' + pct(ci.high); }
+  function tasksWord(n) { return n + (n === 1 ? ' task' : ' tasks'); }
+
+  var MIN_FOR_VERDICT = 10, EPS = 1e-9;
+
+  /* A percentage from 0 to 100, or null. Values above 0 and up to 1 are refused: 0.95 almost always means 95. */
+  function parseClaim(claim) {
+    var text = String(claim === undefined || claim === null ? '' : claim).trim();
+    if (!text) return null;
+    var c = Number(text);
+    return c === 0 || (c > 1 && c <= 100) ? c : null;
+  }
+
+  /* A claimed score set against the average score on your tasks. null until there is a claim and every task is graded. */
+  function claimCheck(m, claim) {
+    var c = parseClaim(claim);
+    if (c === null || !m || !m.n || m.n < m.total) return null;
+    var x = c / 100;
+    var verdict = m.n < MIN_FOR_VERDICT ? 'too-few'
+      : Math.abs(x - m.rate) < EPS ? 'inside'
+      : x > m.rateCI.high + EPS ? 'below' : x < m.rateCI.low - EPS ? 'above' : 'inside';
+    var words = {
+      'too-few': 'Under ' + MIN_FOR_VERDICT + ' tasks is too few to compare with a claim.',
+      below: 'The claim is above the range for your tasks. That does not show the claim is wrong: your tasks may be harder or graded differently.',
+      above: 'The claim is below the range for your tasks. That does not show the claim is wrong: your tasks may be easier or graded differently.',
+      inside: 'This test cannot tell your result from the claim. That does not confirm the claim.'
+    };
+    return {
+      verdict: verdict,
+      claimed: c,
+      line: 'Claimed ' + c + '%. Your average score was ' + pct(m.rate) + ', range ' + range(m.rateCI) + '.',
+      text: words[verdict],
+      note: 'Their number was measured on other tasks, possibly scored another way.'
+    };
+  }
+
+  /* What one system's card says. null until every task is graded, so a card never shows a partial run.
+     meta: { runs, wordings, graded } describe what was run and when it was graded. */
+  function cardFor(name, m, repeats, claim, meta) {
+    if (!m.n || m.n < m.total) return null;
+    var again = repeats > 1;
+    var lines = [];
+    var headline = (again ? 'Passed every time on ' : 'Passed ') + m.every + ' of ' + tasksWord(m.n);
+    var tested = tasksWord(m.n) + ', ' + meta.wordings + (meta.wordings === 1 ? ' wording' : ' wordings') + ', ' +
+      (again ? 'each run ' + repeats + ' times' : 'each run once') + ' (' + meta.runs + ' runs).' + (meta.graded ? ' Graded ' + meta.graded + '.' : '');
+    lines.push(tested);
+    if (!again && m.reworded) lines.push('A task counts only if every wording of it passed.');
+    lines.push('95% range for that share: ' + range(m.everyCI) + '.');
+    if (again) lines.push('Average score across all runs: ' + pct(m.rate) + '.');
+    var low = m.groups.filter(function (g) { return g.rate < m.rate - EPS; });
+    if (low.length) {
+      var min = Math.min.apply(null, low.map(function (g) { return g.rate; }));
+      low.filter(function (g) { return g.rate - min < EPS; }).forEach(function (g) {
+        lines.push('Lowest group: ' + g.name + ', average score ' + pct(g.rate) + ' over ' + tasksWord(g.n) + (g.n < 10 ? ', too few to rely on' : '') + '.');
+      });
+    }
+    var limits = 'The tasks were chosen by the tester, not randomly sampled, and graded by hand. The range leaves out grading mistakes and tasks unlike these, and says nothing about the tool after an update.';
+    if (m.n < 30) limits += ' Under 30 tasks, treat the range as rough.';
+    return { name: name, headline: headline, lines: lines, claim: claimCheck(m, claim), limits: limits };
+  }
+
+  function cardText(cards, versus) {
+    var out = [];
+    cards.forEach(function (c) {
+      out.push(c.name, c.headline);
+      c.lines.forEach(function (l) { out.push(l); });
+      if (c.claim) out.push(c.claim.line, c.claim.text, c.claim.note);
+      out.push('What this does not show: ' + c.limits, '');
+    });
+    (versus || []).forEach(function (l) { out.push(l); });
+    return out.join('\n').trim();
+  }
+
+  var api = { parseClaim: parseClaim, claimCheck: claimCheck, cardFor: cardFor, cardText: cardText, parseTasks: parseTasks, buildRuns: buildRuns, key: key, autoCheck: autoCheck, taskScores: taskScores, summarize: summarize, compare: compare, Z: Z };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.LAITest = api;
 })();

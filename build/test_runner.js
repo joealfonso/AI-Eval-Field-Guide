@@ -69,4 +69,32 @@ assert.deepStrictEqual([d.winner, d.disagree], [null, true]);
 // Exactly half the runs is not a pass.
 assert.strictEqual(T.compare(mk([0.5]), mk([0]), S).onlyA, 0);
 
+// Claim check and card.
+const full = (passes, total) => T.summarize(Array.from({ length: total }, (_, i) => ({ complete: true, share: i < passes ? 1 : 0, wordings: [i < passes ? 1 : 0], mixed: false, group: i < total / 2 ? 'returns' : 'shipping' })), S);
+const m = full(7, 10); // 70%, Wilson about 40% to 89%
+assert.strictEqual(T.claimCheck(m, '95').verdict, 'below');
+assert.strictEqual(T.claimCheck(m, 80).verdict, 'inside');
+assert.strictEqual(T.claimCheck(m, '20').verdict, 'above');
+for (const bad of ['', '  ', 'abc', '101', '-1', '0.95', '1', undefined]) assert.strictEqual(T.claimCheck(m, bad), null);
+// Rounding in the interval must not turn a perfect match into a disagreement.
+for (let n = 10; n <= 60; n++) {
+  assert.strictEqual(T.claimCheck(full(n, n), 100).verdict, 'inside', 'all pass, n=' + n);
+  assert.strictEqual(T.claimCheck(full(0, n), 0).verdict, 'inside', 'all fail, n=' + n);
+}
+assert.strictEqual(T.claimCheck(full(0, 5), 95).verdict, 'too-few');
+const partial = T.summarize([{ complete: true, share: 1, wordings: [1], group: '' }, { complete: false, share: 0, wordings: [0], group: '' }], S);
+assert.strictEqual(T.claimCheck(partial, 90), null);
+const meta = { runs: 36, wordings: 12, graded: '29 Nov 2026' };
+assert.strictEqual(T.cardFor('X', partial, 3, '', meta), null);
+const card = T.cardFor('X', m, 3, '95', meta);
+assert.strictEqual(card.headline, 'Passed every time on 7 of 10 tasks');
+assert.strictEqual(card.lines[0], '10 tasks, 12 wordings, each run 3 times (36 runs). Graded 29 Nov 2026.');
+assert.ok(card.lines.includes('Lowest group: shipping, average score 40% over 5 tasks, too few to rely on.'));
+assert.ok(card.limits.includes('not randomly sampled') && card.limits.includes('Under 30'));
+const tied = T.summarize([['a', 0], ['b', 0], ['c', 1]].map(([group, share]) => ({ complete: true, share, wordings: [share], group })), S);
+assert.strictEqual(T.cardFor('X', tied, 1, '', meta).lines.filter((l) => l.startsWith('Lowest group')).length, 2);
+assert.strictEqual(T.cardFor('X', m, 1, '', meta).headline, 'Passed 7 of 10 tasks');
+assert.strictEqual(T.cardFor('X', m, 1, '', meta).claim, null);
+assert.ok(T.cardText([card], ['A against B']).includes('What this does not show:'));
+
 console.log('test runner: all checks passed');
