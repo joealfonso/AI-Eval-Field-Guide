@@ -9,7 +9,7 @@ It is written for people who build, buy, or design with AI, and for anyone who w
 ## What is on the site
 
 - **26 patterns**, each with a plain-terms summary, the evidence, questions to ask, where the pattern does not apply, and sources.
-- **Tools:** a claim checker (a keyword matcher, not an assessment), a "find your patterns" situation finder, a printable checklist builder (questions grouped by before you buy, before you launch, and after launch, scaled by low, medium, or high stakes), a quick brief, a design rubric, and a readiness review.
+- **Tools:** a test runner (run your own tasks through any AI tool, grade the answers, and get a score with its range), a claim checker (a keyword matcher, not an assessment), a "find your patterns" situation finder, a printable checklist builder (questions grouped by before you buy, before you launch, and after launch, scaled by low, medium, or high stakes), a quick brief, a design rubric, and a readiness review.
 - **Use it now:** friendly questions to ask when someone shares an AI result at work.
 - **Guide pages:** overview, playbook, being pragmatic, glossary, bibliography, and [methodology](https://evalfieldguide.com/methodology).
 
@@ -45,6 +45,14 @@ python3 build/test_claim_checker.py -v   # also list the patterns shown for each
 ```
 
 The build runs the same test and fails if it fails, so a rule change that breaks an expected result is caught. Checklist phases and stakes are set in the `checklist` section of `data/editorial.json`.
+
+### Test runner tests
+
+`js/test-core.js` holds the parsing and scoring behind `test-runner.html`. It reuses the interval and McNemar functions in `js/sample-size.js`.
+
+```bash
+node build/test_runner.js
+```
 
 ### Share links
 

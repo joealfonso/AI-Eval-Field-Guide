@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "date": "2026-11-29",
+      "text": "New tool, Test it yourself. Write your own tasks, run them through any AI tool, grade the answers, and get the average score with its range, consistency across repeats, the effect of rewording, scores by group, and a paired comparison with a second system. It runs in your browser.",
+      "links": [
+        {
+          "label": "Test it yourself",
+          "href": "test-runner.html"
+        }
+      ]
+    },
+    {
       "date": "2026-10-19",
       "text": "The AI vendor questionnaire template now has four parts and 34 questions. Part A is the original 17 evidence questions. New parts cover contract and operations, data handling, and security and misuse; these are this guide’s own questions, not drawn from the patterns. It adds a 0 to 2 scoring scheme that reports each part separately instead of one total, a list of which questions to ask at which risk tier, fallbacks for when a vendor will not answer, and a summary sheet.",
       "links": [
