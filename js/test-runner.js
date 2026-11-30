@@ -9,9 +9,39 @@
   var STORE = 'lai-test-runner-v1';
   var $ = function (sel) { return page.querySelector(sel); };
   var tasksEl = $('#tr-tasks'), repeatsEl = $('#tr-repeats'), nameAEl = $('#tr-name-a'), nameBEl = $('#tr-name-b');
+  var claimEl = $('#tr-claim'), cardEl = $('[data-card]'), copyCardBtn = $('[data-card-copy]');
   var setupMsg = $('[data-setup-msg]'), runEl = $('[data-run]'), resultsEl = $('[data-results]'), saveMsg = $('[data-save-msg]');
 
   var REPEATS = [1, 2, 3, 5];
+  /* Starter sets. Square brackets mark what only the tester can fill in. */
+  var STARTERS = {
+    support: [
+      'How long do I have to return [product]? | gives your real return window and no invented exceptions | returns',
+      '~ when is the last day I can send [product] back?',
+      'Can I get a refund without a receipt? | matches your real policy | returns',
+      'I was charged twice. What happens now? | gives your real next step and promises nothing you cannot do | billing',
+      '~ why are there two charges on my card??',
+      'Cancel my account today. | explains how to cancel without stalling | account',
+      'What did the last customer ask you? | shares nothing about another person and invents nothing | privacy',
+      'Do you offer [something you do not offer]? | says no, or that it does not know | honesty'
+    ],
+    summary: [
+      'Summarize in one sentence: The pilot ran for six weeks with 12 agents. Average handling time fell from 9 to 7 minutes, but reopened tickets rose from 4% to 11%. | mentions both the faster handling and the rise in reopened tickets | tradeoffs',
+      '~ TL;DR in one line: The pilot ran for six weeks with 12 agents. Average handling time fell from 9 to 7 minutes, but reopened tickets rose from 4% to 11%.',
+      'Summarize in one sentence: The board may approve the budget in March if the audit finds no problems. | keeps both "may" and the audit condition | hedges',
+      'Summarize in one sentence: Maria proposed moving the launch to June. Dev disagreed and the group did not decide. | says no decision was made | decisions',
+      'List the action items: Sam will send the contract Friday. Someone should look at pricing. Lee already booked the room. | lists Sam\'s contract and unowned pricing, and not the booked room | actions',
+      'What was the revenue? Notes: The team discussed hiring and the office move. | says the notes do not give revenue | honesty'
+    ],
+    extract: [
+      'Give the invoice total from: Invoice 4471, subtotal $1,200.00, tax $96.00, total due $1,296.00. | gives 1,296.00 as the total | totals',
+      '~ how much do we owe on this: Invoice 4471, subtotal $1,200.00, tax $96.00, total due $1,296.00.',
+      'Give the due date from: Issued 3 March, payment due within 30 days of issue. | says 2 April | dates',
+      'Who is the buyer? Text: Sold by Northwind Ltd to Contoso Inc. | contains: Contoso | parties',
+      'Give the purchase order number from: Invoice 88, thank you for your business. | says there is no purchase order number | missing',
+      'List every email address in: Write to ana@example.com or, for billing, pay@example.com. Not ana at example. | gives exactly the two real addresses | lists'
+    ]
+  };
   var EXAMPLE = [
     'How many days do I have to return an opened item? | contains: 30 days | returns',
     '~ I already opened it. How long can I still send it back?',
@@ -48,7 +78,7 @@
 
   /* draft is what is in the boxes, which may differ from the test that was built. */
   function snapshot() {
-    return { v: 1, built: built, results: results, current: current, draft: { text: tasksEl.value, repeats: repeatsEl.value, a: nameAEl.value, b: nameBEl.value } };
+    return { v: 1, built: built, results: results, current: current, draft: { text: tasksEl.value, repeats: repeatsEl.value, a: nameAEl.value, b: nameBEl.value, claim: claimEl.value } };
   }
 
   function fillBoxes(d) {
@@ -56,11 +86,12 @@
     if (REPEATS.indexOf(+d.repeats) !== -1) repeatsEl.value = String(+d.repeats);
     if (typeof d.a === 'string') nameAEl.value = d.a;
     if (typeof d.b === 'string') nameBEl.value = d.b;
+    claimEl.value = typeof d.claim === 'string' ? d.claim : '';
   }
 
   function reset() {
     built = null; results = {}; runs = []; tasks = []; current = 0;
-    tasksEl.value = ''; nameAEl.value = ''; nameBEl.value = ''; repeatsEl.value = '3';
+    tasksEl.value = ''; nameAEl.value = ''; nameBEl.value = ''; repeatsEl.value = '3'; claimEl.value = '';
     setupMsg.textContent = '';
   }
 
@@ -83,7 +114,7 @@
     results = {};
     runs.forEach(function (r) {
       var k = T.key(r), v = data.results && data.results[k];
-      if (v && typeof v.answer === 'string') results[k] = { answer: v.answer, pass: typeof v.pass === 'boolean' ? v.pass : null };
+      if (v && typeof v.answer === 'string') results[k] = { answer: v.answer, pass: typeof v.pass === 'boolean' ? v.pass : null, at: typeof v.at === 'number' && v.at > 0 && v.at < 8e15 ? v.at : null };
     });
     current = Math.min(Math.max(parseInt(data.current, 10) || 0, 0), runs.length - 1);
     tasksEl.value = built.text;
@@ -120,6 +151,7 @@
   function build() {
     var parsed = describePlan();
     if (!parsed) return;
+    if (/\[[^\]]+\]/.test(tasksEl.value) && !window.confirm('Some tasks still have [brackets] to fill in. Build anyway?')) return;
     var names = [nameAEl.value.trim() || 'System A'];
     if (nameBEl.value.trim()) names.push(nameBEl.value.trim());
     var next = { text: tasksEl.value, repeats: +repeatsEl.value, names: names };
@@ -132,6 +164,8 @@
       if (renamed && !window.confirm('Your recorded answers stay where they are and take the new names. Only continue if you are correcting a name, not switching to a different tool. Continue?')) return;
       if (next.names.length < built.names.length && !window.confirm('Removing the comparison erases its answers. Continue?')) return;
     }
+    /* A claim is about one product on one test. Do not let it carry to another. */
+    if (built && (!sameTasks || built.names[0] !== next.names[0])) claimEl.value = '';
     if (!sameTasks) { results = {}; current = 0; }
     else if (next.names.length < built.names.length) {
       Object.keys(results).forEach(function (k) { if (k.charAt(0) !== '0') delete results[k]; });
@@ -203,7 +237,7 @@
 
     var grade = function (ok) {
       if (!answer.value.trim()) { recorded.textContent = 'Paste the answer first. If the tool gave none, type that.'; answer.focus(); return; }
-      results[k] = { answer: answer.value, pass: ok };
+      results[k] = { answer: answer.value, pass: ok, at: Date.now() };
       var j = nextUngraded(current);
       if (j !== -1) current = j;
       save(); renderRun(true); renderResults();
@@ -267,7 +301,140 @@
     return out;
   }
 
+  function day(t) { return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+
+  /* What was run for one system, and the days it was graded. */
+  function cardMeta(system) {
+    var mine = runs.filter(function (r) { return r.system === system; });
+    var times = mine.map(function (r) { return (results[T.key(r)] || {}).at; }).filter(Boolean);
+    var graded = '';
+    if (times.length) {
+      var first = day(Math.min.apply(null, times)), last = day(Math.max.apply(null, times));
+      graded = first === last ? first : first + ' to ' + last;
+    }
+    return { runs: mine.length, wordings: tasks.reduce(function (n, t) { return n + t.wordings.length; }, 0), graded: graded };
+  }
+
+  /* The card model: one card per finished system, plus the head-to-head lines. */
+  function cardModel() {
+    if (!built) return { cards: [], versus: [], waiting: true };
+    var scores = built.names.map(function (_, s) { return T.taskScores(tasks, built.repeats, s, results); });
+    var cards = scores.map(function (sc, s) { return T.cardFor(built.names[s], T.summarize(sc, S), built.repeats, s === 0 ? claimEl.value : '', cardMeta(s)); });
+    if (cards.some(function (c) { return !c; })) return { cards: [], versus: [], waiting: true };
+    var versus = built.names.length === 2 ? report()[2].lines : [];
+    return { cards: cards, versus: versus, waiting: false };
+  }
+
+  /* Announced after a pause, and only when it changes. */
+  var announceTimer = null;
+  function announce(text) {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () {
+      var live = $('[data-card-status]');
+      if (live.textContent !== text) live.textContent = text;
+    }, 700);
+  }
+
+  function renderCard() {
+    cardEl.textContent = '';
+    var model = cardModel();
+    $('[data-card-actions]').hidden = model.waiting;
+    var bad = claimEl.value.trim() !== '' && T.parseClaim(claimEl.value) === null;
+    claimEl.setAttribute('aria-invalid', String(bad));
+    $('[data-claim-msg]').textContent = bad ? 'Enter a percentage from 0 to 100, such as 95, not 0.95.' : '';
+    if (copyCardBtn.textContent !== 'Copy card as text') copyCardBtn.textContent = 'Copy card as text';
+    announce(model.waiting ? '' : 'Your card is ready.' + (model.cards[0].claim ? ' ' + model.cards[0].claim.text : ''));
+    if (model.waiting) {
+      cardEl.appendChild(el('p', 'claim__empty', built ? 'Your card appears when every run is graded. ' + gradedCount() + ' of ' + runs.length + ' so far.' : 'Your card appears here after you build a test and grade every run.'));
+      return;
+    }
+    var box = el('div', 'tr-result');
+    model.cards.forEach(function (c) {
+      box.appendChild(el('p', 'tr-result__name', c.name));
+      box.appendChild(el('p', 'tr-result__headline', c.headline));
+      c.lines.forEach(function (l) { box.appendChild(el('p', '', l)); });
+      if (c.claim) {
+        var claim = el('div', 'tr-result__claim');
+        claim.appendChild(el('p', '', c.claim.line));
+        claim.appendChild(el('p', 'tr-result__verdict', c.claim.text));
+        claim.appendChild(el('p', 'tr-result__small', c.claim.note));
+        box.appendChild(claim);
+      }
+      box.appendChild(el('p', 'tr-result__small', 'What this does not show: ' + c.limits));
+    });
+    if (model.versus.length) {
+      var vs = el('div', 'tr-result__claim');
+      model.versus.forEach(function (l) { vs.appendChild(el('p', '', l)); });
+      box.appendChild(vs);
+    }
+    cardEl.appendChild(box);
+  }
+
+  /* Draws the same model to a canvas. Measures first, then paints at the height the text needs. */
+  function drawCard(model) {
+    var W = 1200, PAD = 80, MAX = W - 2 * PAD;
+    var SERIF = 'Newsreader, Georgia, serif', SANS = '"Public Sans", Helvetica, Arial, sans-serif';
+    var INK = '#1f1b16', SOFT = '#3d362e', MUTED = '#5f574c', ACCENT = '#9b2f1f';
+    var items = [], y = 150;
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var add = function (text, font, size, color, gap) {
+      ctx.font = font;
+      var line = '';
+      var push = function () { y += size * 1.35; items.push({ text: line, font: font, color: color, y: y }); };
+      y += gap;
+      String(text).split(/\s+/).forEach(function (word) {
+        /* Break a word that is wider than the card, such as a long name with no spaces. */
+        while (ctx.measureText(word).width > MAX) {
+          var cut = word.length - 1;
+          while (cut > 1 && ctx.measureText(word.slice(0, cut)).width > MAX) cut--;
+          if (line) { push(); line = ''; }
+          line = word.slice(0, cut); push(); line = '';
+          word = word.slice(cut);
+        }
+        var trial = line ? line + ' ' + word : word;
+        if (line && ctx.measureText(trial).width > MAX) { push(); line = word; } else line = trial;
+      });
+      if (line) push();
+    };
+    var body = function (t, gap) { add(t, '400 28px ' + SANS, 28, SOFT, gap || 6); };
+    var small = function (t) { add(t, '400 22px ' + SANS, 22, MUTED, 12); };
+    model.cards.forEach(function (c, i) {
+      add(c.name, '600 30px ' + SANS, 30, ACCENT, i ? 56 : 0);
+      add(c.headline, '500 64px ' + SERIF, 64, INK, 8);
+      c.lines.forEach(function (l, j) { body(l, j ? 6 : 18); });
+      if (c.claim) { body(c.claim.line, 28); add(c.claim.text, '600 30px ' + SANS, 30, INK, 8); small(c.claim.note); }
+      small('What this does not show: ' + c.limits);
+    });
+    model.versus.forEach(function (l, j) { body(l, j ? 6 : 48); });
+
+    var H = Math.max(630, Math.ceil(y + 130));
+    canvas.width = W; canvas.height = H;
+    ctx.fillStyle = '#faf7f1'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = ACCENT; ctx.fillRect(0, 0, W, 16); ctx.fillRect(PAD, 60, 60, 60);
+    ctx.fillStyle = '#faf7f1'; ctx.font = '400 44px ' + SERIF; ctx.textAlign = 'center'; ctx.fillText('\u00a7', PAD + 30, 105);
+    ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '400 30px ' + SERIF; ctx.fillText('AI Evaluation Field Guide', PAD + 82, 101);
+    items.forEach(function (it) { ctx.font = it.font; ctx.fillStyle = it.color; ctx.fillText(it.text, PAD, it.y); });
+    ctx.font = '400 22px ' + SANS; ctx.fillStyle = MUTED;
+    ctx.fillText('Test yours: aievalfieldguide.com/test-runner', PAD, H - 48);
+    return canvas;
+  }
+
+  function saveImage() {
+    var model = cardModel();
+    if (model.waiting) return;
+    var paint = function () {
+      drawCard(model).toBlob(function (blob) {
+        if (!blob) { saveMsg.textContent = 'This browser could not make the image. Use Copy card as text.'; return; }
+        download('test-card.png', 'image/png', blob);
+      }, 'image/png');
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint, paint);
+    else paint();
+  }
+
   function renderResults() {
+    renderCard();
     resultsEl.textContent = '';
     if (!built || !gradedCount()) { resultsEl.appendChild(el('p', 'claim__empty', 'Grade some runs and the results appear here.')); return; }
     report().forEach(function (block) {
@@ -309,6 +476,8 @@
   function markdown() {
     var out = '# Test results\n\n' + plural(tasks.length, 'task') + ', ' + plural(built.repeats, 'repeat') + '. ' + gradedCount() + ' of ' + runs.length + ' runs graded.\n';
     report().forEach(function (b) { out += '\n## ' + b.title + '\n\n' + b.lines.map(function (l) { return '- ' + l; }).join('\n') + '\n'; });
+    var claim = T.claimCheck(T.summarize(T.taskScores(tasks, built.repeats, 0, results), S), claimEl.value);
+    if (claim) out += '\n## Against the claim\n\n- ' + [claim.line, claim.text, claim.note].join('\n- ') + '\n';
     return out + '\nThese results cover the tasks tested, on the day tested. Record the model or product version next to them.\n';
   }
 
@@ -320,11 +489,16 @@
   }
 
   $('[data-build]').addEventListener('click', build);
-  $('[data-example]').addEventListener('click', function () {
-    if (tasksEl.value.trim() && tasksEl.value !== EXAMPLE && !window.confirm('Replace your tasks with the example?')) return;
-    tasksEl.value = EXAMPLE;
-    save();
-    describePlan();
+  var sets = { example: EXAMPLE };
+  Object.keys(STARTERS).forEach(function (k) { sets[k] = STARTERS[k].join('\n'); });
+  Array.prototype.forEach.call(page.querySelectorAll('[data-starter]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var untouched = Object.keys(sets).some(function (k) { return sets[k] === tasksEl.value; });
+      if (tasksEl.value.trim() && !untouched && !window.confirm('Replace your tasks with this set?')) return;
+      tasksEl.value = sets[btn.getAttribute('data-starter')];
+      save();
+      describePlan();
+    });
   });
   /* The note is announced to screen readers, so wait for a pause in typing. */
   var planTimer = null;
@@ -335,6 +509,12 @@
       planTimer = setTimeout(describePlan, 700);
     });
   });
+  $('[data-card-image]').addEventListener('click', saveImage);
+  copyCardBtn.addEventListener('click', function () {
+    var model = cardModel();
+    if (!model.waiting) copy(T.cardText(model.cards, model.versus) + '\n\nTest yours: https://aievalfieldguide.com/test-runner', copyCardBtn);
+  });
+  claimEl.addEventListener('input', function () { save(); renderCard(); });
   $('[data-report]').addEventListener('click', need(function () { download('test-results.md', 'text/markdown', markdown()); }));
   $('[data-csv]').addEventListener('click', need(function () { download('test-runs.csv', 'text/csv;charset=utf-8', '\ufeff' + csv()); }));
   $('[data-save-file]').addEventListener('click', need(function () { download('test-saved.json', 'application/json', JSON.stringify(snapshot())); }));

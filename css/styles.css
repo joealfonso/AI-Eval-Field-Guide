@@ -919,7 +919,16 @@ body.has-tray { padding-bottom: 64px; }
 .tr-prompt { margin: var(--space-2) 0; padding: var(--space-3) var(--space-4); border-left: 2px solid var(--accent); background: var(--surface-hi); font: 400 18px/1.4 var(--font-display); overflow-wrap: anywhere; }
 .tr-progress { width: 100%; height: 6px; margin-top: var(--space-2); accent-color: var(--accent); }
 .tr-auto { margin-top: var(--space-2); font-weight: 600; }
-.tr-card .btn { min-height: 44px; }
+.tr-card .btn, .tr-starters .btn { min-height: 44px; }
+.tr-starters { margin-top: var(--space-2); }
+.tr-result { margin-top: var(--space-4); padding: var(--space-6); border: var(--border); border-top: 6px solid var(--accent); background: var(--surface); overflow-wrap: anywhere; }
+.page--prose .tr-result p { margin: var(--space-2) 0 0; }
+.page--prose .tr-result p.tr-result__name { margin-top: var(--space-6); font-weight: 600; color: var(--accent); }
+.page--prose .tr-result p.tr-result__name:first-child { margin-top: 0; }
+.page--prose .tr-result p.tr-result__headline { font: 500 var(--fs-sec-title)/1.15 var(--font-display); }
+.tr-result__claim { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
+.page--prose .tr-result p.tr-result__verdict { font-weight: 600; }
+.page--prose .tr-result p.tr-result__small { font-size: var(--fs-small); color: var(--muted); }
 .tr-card .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .tr-card .btn[aria-pressed="true"]::after { content: " \2713"; }
 #tr-load { display: block; margin-top: var(--space-2); max-width: 100%; font: inherit; }

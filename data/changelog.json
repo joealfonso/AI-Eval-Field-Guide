@@ -2,6 +2,16 @@
   "entries": [
     {
       "date": "2026-11-29",
+      "text": "Test it yourself now ends in a one-page card you can save as an image or copy as text. You can enter a claimed score and see it beside yours, and start from a set for customer support, summarizing, or pulling data from text.",
+      "links": [
+        {
+          "label": "Test it yourself",
+          "href": "test-runner.html"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
       "text": "New tool, Test it yourself. Write your own tasks, run them through any AI tool, grade the answers, and get the average score with its range, consistency across repeats, the effect of rewording, scores by group, and a paired comparison with a second system. It runs in your browser.",
       "links": [
         {

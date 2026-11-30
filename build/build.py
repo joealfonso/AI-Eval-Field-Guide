@@ -1898,7 +1898,7 @@ def build_sample_size():
 def build_test_runner():
     lede = (
         '<p class="page__lede">Run your own tasks through any AI tool, grade the answers, and see how often it passes. '
-        'You do the running, this page keeps score.</p>'
+        'You do the running, this page keeps score, and you get a one-page card of what you found.</p>'
         '<p class="calc__hint">Everything stays in your browser. Don\u2019t paste anything into the AI tool that you aren\u2019t allowed to share with it.</p>'
     )
     setup = (
@@ -1907,6 +1907,12 @@ def build_test_runner():
         '<ul class="plain-list"><li>Start the middle part with <code>contains:</code>, <code>equals:</code> or <code>excludes:</code> to get a text check. Anything else is a note for you to judge against.</li>'
         '<li>Put <code>~</code> in front of a line to reword the task above it. The page doesn\u2019t write rewordings for you.</li>'
         '<li>A task has to fit on one line and can\u2019t contain <code>|</code>.</li></ul>'
+        '<p class="tr-label" id="tr-start">Start from a set, then change it to match your work</p>'
+        '<div class="claim__buttons tr-starters" role="group" aria-labelledby="tr-start">'
+        '<button class="btn btn--outline" type="button" data-starter="support">Customer support</button>'
+        '<button class="btn btn--outline" type="button" data-starter="summary">Summarizing</button>'
+        '<button class="btn btn--outline" type="button" data-starter="extract">Pulling data from text</button>'
+        '<button class="btn btn--ghost" type="button" data-starter="example">Try a short example</button></div>'
         '<label class="field-label" for="tr-tasks">Tasks</label>'
         '<textarea id="tr-tasks" class="claim__text tr-tasks" rows="9" spellcheck="true"></textarea>'
         '<div class="calc__fields">'
@@ -1917,7 +1923,7 @@ def build_test_runner():
         '</div>'
         '<p class="calc__hint" data-setup-msg role="status"></p>'
         '<div class="claim__buttons"><button class="btn btn--accent" type="button" data-build>Build the test</button>'
-        '<button class="btn btn--ghost" type="button" data-example>Try an example</button></div>'
+        '</div>'
         '<noscript><p class="calc__hint">The test runner needs JavaScript.</p></noscript></section>'
     )
     run = (
@@ -1926,7 +1932,17 @@ def build_test_runner():
         '<div data-run></div></section>'
     )
     res = (
-        '<section><h2 id="results">3. Results</h2><div data-results></div>'
+        '<section><h2 id="results">3. Results</h2>'
+        '<div class="calc__fields"><div class="calc__field"><label for="tr-claim">Did they claim a score? (%, optional)</label>'
+        '<input id="tr-claim" type="number" inputmode="decimal" min="0" max="100" step="any" aria-describedby="tr-claim-hint tr-claim-msg"></div></div>'
+        '<p class="calc__hint" id="tr-claim-hint">A vendor\u2019s accuracy figure, for the first system. It is compared with your average score, once you have at least 10 tasks.</p>'
+        '<p class="calc__hint" id="tr-claim-msg" data-claim-msg role="status"></p>'
+        '<h3>Your card</h3>'
+        '<p>It holds system and group names and your numbers, never your tasks or the answers. Check the names before you share it.</p>'
+        '<p class="visually-hidden" data-card-status role="status"></p><div data-card></div>'
+        '<div class="claim__buttons" data-card-actions hidden><button class="btn btn--accent" type="button" data-card-image>Save card as image</button>'
+        '<button class="btn btn--outline" type="button" data-card-copy>Copy card as text</button></div>'
+        '<h3>The details</h3><div data-results></div>'
         '<div class="claim__buttons"><button class="btn btn--outline" type="button" data-report>Download summary</button>'
         '<button class="btn btn--outline" type="button" data-csv>Download every run (CSV)</button>'
         '<button class="btn btn--outline" type="button" data-save-file>Save to a file</button>'
